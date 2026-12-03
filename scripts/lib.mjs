@@ -78,3 +78,9 @@ export function stageFor(kindName, title) {
   const o = OVERRIDES.find((x) => x.kind === kindName && x.rx.test(title));
   return o ? o.stage : RULES.stage[kindName];
 }
+
+// 情報源ごとの除外ルール（sources.json の drop）。ニュースでない項目を取り込まない。
+export function isDropped(src, url, title) {
+  const d = src.drop; if (!d) return false;
+  return (d.url && new RegExp(d.url).test(url)) || (d.title && new RegExp(d.title).test(title));
+}

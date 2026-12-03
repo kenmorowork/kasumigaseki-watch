@@ -3,7 +3,7 @@
 //        node scripts/collect.mjs --fixtures (reads test/fixtures/<id>.* instead of the network)
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import {
-  RULES, readJSON, writeJSON, p, parseFeedDate, findDates, decodeEntities, stripTags, decodeBytes, stageFor,
+  RULES, readJSON, writeJSON, p, parseFeedDate, findDates, decodeEntities, stripTags, decodeBytes, stageFor, isDropped,
   classify, autoTheme, urlKey, EXCLUDE, jstParts,
 } from "./lib.mjs";
 
@@ -108,6 +108,7 @@ for (const src of readJSON("config/sources.json").sources) {
     } else {
       let items = src.type === "rss" ? parseRss(text) : parsePage(text, src);
       if (src.keep) items = items.filter((i) => src.keep.some((k) => i.url.includes(k)));
+      if (src.drop) items = items.filter((i) => !isDropped(src, i.url, i.title));
       items = items.filter((i) => !EXCLUDE.test(i.title));
       st.found = items.length;
       st.ok = items.length > 0;
