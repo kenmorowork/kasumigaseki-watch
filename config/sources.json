@@ -1,0 +1,28 @@
+{
+  "_note": "type=rss は公式RSS、type=page は一覧ページを読み取る。keep はリンクに含まれていれば残す文字列（どれか1つ）。",
+  "sources": [
+    {"id": "cao",  "org": "内閣府",     "type": "rss",  "url": "https://www.cao.go.jp/rss/news.rdf", "subByHost": {"www.fsc.go.jp": "食品安全委員会", "www.esri.cao.go.jp": "経済社会総合研究所"}, "subByPath": {"/consumer/": "消費者委員会"}},
+    {"id": "mic",  "org": "総務省",     "type": "rss",  "url": "https://www.soumu.go.jp/news.rdf", "keep": ["/menu_news/s-news/"]},
+    {"id": "mhlw", "org": "厚生労働省", "type": "rss",  "url": "https://www.mhlw.go.jp/stf/news.rdf", "keep": ["/houdou/"]},
+    {"id": "mlit", "org": "国土交通省", "type": "rss",  "url": "https://www.mlit.go.jp/pressrelease.rdf"},
+    {"id": "digi", "org": "デジタル庁", "type": "rss",  "url": "https://www.digital.go.jp/rss/news.xml"},
+    {"id": "maff", "org": "農林水産省", "type": "rss",  "url": "https://www.maff.go.jp/rss.xml", "keep": ["/press/"], "subByHost": {"www.jfa.maff.go.jp": "水産庁"}},
+    {"id": "fsa",  "org": "金融庁",     "type": "rss",  "url": "https://www.fsa.go.jp/fsaNewsListAll_rss2.xml"},
+    {"id": "pcm",  "org": "e-Gov",      "type": "rss",  "url": "https://public-comment.e-gov.go.jp/rss/pcm_list.xml"},
+    {"id": "mofa", "org": "外務省",     "type": "page", "url": "https://www.mofa.go.jp/mofaj/press/release/index.html", "link": "/mofaj/.*(press|page)\\w*_\\d{3,}\\.html$"},
+    {"id": "env",  "org": "環境省",     "type": "page", "url": "https://www.env.go.jp/press/index.html", "link": "/press/(press_\\d+|\\d+_\\d+)\\.html$"},
+    {"id": "mext", "org": "文部科学省", "type": "page", "url": "https://www.mext.go.jp/b_menu/houdou/index.htm", "link": "/b_menu/(houdou/\\d{4}/|houdou/mext_|shingi/.+/kaisai/)"},
+    {"id": "caa",  "org": "消費者庁",   "type": "page", "url": "https://www.caa.go.jp/notice/release/", "link": "/notice/entry/\\d+/?$"},
+    {"id": "shu",  "org": "衆議院",     "type": "page", "url": "https://www.shugiin.go.jp/internet/itdb_shinchaku.nsf/html/new/shinchaku_l.htm", "link": "/itdb_(gian|shitsumon|honkaigi|kaigiroku|iinkai)\\.nsf/html/"},
+    {"id": "kanpo","org": "官報",       "type": "kanpo","url": "https://www.kanpo.go.jp/index.html"}
+  ],
+  "notCollected": [
+    {"org": "経済産業省", "why": "12月1日・3日ともこの環境からの取得を拒否。GitHubのサーバー（海外）からも拒否される可能性あり"},
+    {"org": "防衛省", "why": "12月1日に取得を拒否。未再試行"},
+    {"org": "法務省", "why": "一覧が読み込めず。RSSページに3つのフィードがあるがアドレス未確認"},
+    {"org": "首相官邸", "why": "トップ・一覧が読み込めず。個別の会見・閣議ページは読めた"},
+    {"org": "財務省", "why": "新着は月別一覧のみ。日本語RSSなし"},
+    {"org": "参議院", "why": "まだ組み込んでいない（会期番号入りのURL）"},
+    {"org": "出入国在留管理庁", "why": "まだ組み込んでいない。「外国人・在留」テーマの元になる"}
+  ]
+}

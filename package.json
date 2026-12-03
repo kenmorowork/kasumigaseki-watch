@@ -1,0 +1,11 @@
+{
+  "name": "kasumigaseki-watch-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "bash test/run.sh",
+    "collect": "node scripts/collect.mjs",
+    "build": "node scripts/build.mjs",
+    "sync": "node scripts/sync-sheet.mjs"
+  }
+}
