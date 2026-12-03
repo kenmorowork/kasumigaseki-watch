@@ -73,3 +73,8 @@ export function autoTheme(kindName, title) {
 export const themeByName = (name) => RULES.themes.find((t) => t.name === name);
 export const urlKey = (u) => u.trim().replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 export const EXCLUDE = new RegExp(RULES.exclude);
+const OVERRIDES = (RULES.stageOverride || []).map((o) => ({ ...o, rx: new RegExp(o.re) }));
+export function stageFor(kindName, title) {
+  const o = OVERRIDES.find((x) => x.kind === kindName && x.rx.test(title));
+  return o ? o.stage : RULES.stage[kindName];
+}

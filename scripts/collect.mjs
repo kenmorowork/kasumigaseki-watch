@@ -3,7 +3,7 @@
 //        node scripts/collect.mjs --fixtures (reads test/fixtures/<id>.* instead of the network)
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import {
-  RULES, readJSON, writeJSON, p, parseFeedDate, findDates, decodeEntities, stripTags, decodeBytes,
+  RULES, readJSON, writeJSON, p, parseFeedDate, findDates, decodeEntities, stripTags, decodeBytes, stageFor,
   classify, autoTheme, urlKey, EXCLUDE, jstParts,
 } from "./lib.mjs";
 
@@ -93,6 +93,8 @@ const status = [];
 const added = [];
 let kanpo = existsSync(p("data/kanpo.json")) ? readJSON("data/kanpo.json") : {};
 
+const cutoff = new Date(new Date(today + "T00:00:00+09:00").getTime() - (RULES.maxAgeDays || 14) * 864e5)
+  .toLocaleDateString("sv-SE", { timeZone: "Asia/Tokyo" });
 for (const src of readJSON("config/sources.json").sources) {
   const st = { id: src.id, org: src.org, type: src.type, url: src.url, ok: false, found: 0, added: 0, error: "" };
   try {
@@ -115,12 +117,14 @@ for (const src of readJSON("config/sources.json").sources) {
         if (known.has(key)) continue;
         known.add(key);
         const date = it.date || today;
+        // 一覧ページが過去の発表まで載せている場合に、古い発表を新着として入れない
+        if (date < cutoff) { st.old = (st.old || 0) + 1; continue; }
         const kind = classify(src.org, it.title);
         const th = autoTheme(kind.name, it.title);
         added.push({
           "掲載日": date, "時刻": it.time, "発表元": src.org, "部局": subFor(src, it.url), "見出し": it.title,
           "種類": kind.name, "制度が動く": kind.moves ? "はい" : "いいえ", "テーマ": th?.name || "",
-          "対象": th ? RULES.autoWho : "", "段階": RULES.stage[kind.name], "出典URL": it.url, "施行日": "", "意見募集締切": "",
+          "対象": th ? RULES.autoWho : "", "段階": stageFor(kind.name, it.title), "出典URL": it.url, "施行日": "", "意見募集締切": "",
           "取得方法": src.type === "rss" ? "RSS" : "ページ読み取り", "メモ": it.date ? "" : "日付が取れず取得日を入れた",
           "取得日": today, "状態": "掲載中", "テーマ自動": !!th,
         });
