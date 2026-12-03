@@ -1,0 +1,145 @@
+{
+ "checked": "2026-12-03T11:33:05.963Z",
+ "sources": [
+  {
+   "id": "cao",
+   "org": "内閣府",
+   "type": "rss",
+   "url": "https://www.cao.go.jp/rss/news.rdf",
+   "ok": true,
+   "found": 10,
+   "added": 5,
+   "error": ""
+  },
+  {
+   "id": "mic",
+   "org": "総務省",
+   "type": "rss",
+   "url": "https://www.soumu.go.jp/news.rdf",
+   "ok": true,
+   "found": 4,
+   "added": 0,
+   "error": ""
+  },
+  {
+   "id": "mhlw",
+   "org": "厚生労働省",
+   "type": "rss",
+   "url": "https://www.mhlw.go.jp/stf/news.rdf",
+   "ok": true,
+   "found": 2,
+   "added": 0,
+   "error": ""
+  },
+  {
+   "id": "mlit",
+   "org": "国土交通省",
+   "type": "rss",
+   "url": "https://www.mlit.go.jp/pressrelease.rdf",
+   "ok": true,
+   "found": 44,
+   "added": 33,
+   "error": ""
+  },
+  {
+   "id": "digi",
+   "org": "デジタル庁",
+   "type": "rss",
+   "url": "https://www.digital.go.jp/rss/news.xml",
+   "ok": true,
+   "found": 49,
+   "added": 38,
+   "error": ""
+  },
+  {
+   "id": "maff",
+   "org": "農林水産省",
+   "type": "rss",
+   "url": "https://www.maff.go.jp/rss.xml",
+   "ok": true,
+   "found": 40,
+   "added": 33,
+   "error": ""
+  },
+  {
+   "id": "fsa",
+   "org": "金融庁",
+   "type": "rss",
+   "url": "https://www.fsa.go.jp/fsaNewsListAll_rss2.xml",
+   "ok": true,
+   "found": 15,
+   "added": 8,
+   "error": ""
+  },
+  {
+   "id": "pcm",
+   "org": "e-Gov",
+   "type": "rss",
+   "url": "https://public-comment.e-gov.go.jp/rss/pcm_list.xml",
+   "ok": true,
+   "found": 6,
+   "added": 0,
+   "error": ""
+  },
+  {
+   "id": "mofa",
+   "org": "外務省",
+   "type": "page",
+   "url": "https://www.mofa.go.jp/mofaj/press/release/index.html",
+   "ok": false,
+   "found": 0,
+   "added": 0,
+   "error": "HTTP 403"
+  },
+  {
+   "id": "env",
+   "org": "環境省",
+   "type": "page",
+   "url": "https://www.env.go.jp/press/index.html",
+   "ok": true,
+   "found": 80,
+   "added": 73,
+   "error": ""
+  },
+  {
+   "id": "mext",
+   "org": "文部科学省",
+   "type": "page",
+   "url": "https://www.mext.go.jp/b_menu/houdou/index.htm",
+   "ok": true,
+   "found": 16,
+   "added": 10,
+   "error": ""
+  },
+  {
+   "id": "caa",
+   "org": "消費者庁",
+   "type": "page",
+   "url": "https://www.caa.go.jp/notice/release/",
+   "ok": true,
+   "found": 242,
+   "added": 241,
+   "error": ""
+  },
+  {
+   "id": "shu",
+   "org": "衆議院",
+   "type": "page",
+   "url": "https://www.shugiin.go.jp/internet/itdb_shinchaku.nsf/html/new/shinchaku_l.htm",
+   "ok": true,
+   "found": 11,
+   "added": 10,
+   "error": ""
+  },
+  {
+   "id": "kanpo",
+   "org": "官報",
+   "type": "kanpo",
+   "url": "https://www.kanpo.go.jp/index.html",
+   "ok": true,
+   "found": 58,
+   "added": 0,
+   "error": ""
+  }
+ ]
+}
