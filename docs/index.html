@@ -125,7 +125,7 @@ footer{padding:24px 0 40px;color:var(--mute);font-size:13px;border-top:1px solid
 <div>
 <h1>霞が関ウォッチ</h1>
 <p class="bio">大きなニュースの陰に埋もれた政府発表も、中立的な立場から、見逃さず出典つきで届けます。</p>
-<p class="sns"><a href="https://x.com/kasumi_watch">X</a><a href="https://www.threads.com/@kasumi_watch">Threads</a><a href="https://www.instagram.com/kasumi_watch/">Instagram</a><a href="https://www.youtube.com/@kasumi_watch">YouTube</a></p>
+<p class="sns"><a href="https://x.com/kasumi_watch">X</a><a href="https://www.threads.com/@kasumi_watch">Threads</a><a href="https://www.instagram.com/kasumi_watch/">Instagram</a><a href="https://www.youtube.com/@kasumi_watch">YouTube</a><a href="koe.html">声を届ける・投票する</a></p>
 </div>
 <span class="proto">最終更新 2026年12月6日 14:01　各省庁の公式サイトから毎朝自動取得</span>
 </div>
@@ -158,6 +158,7 @@ footer{padding:24px 0 40px;color:var(--mute);font-size:13px;border-top:1px solid
 </div>
 <div class="axis" aria-hidden="true"><span>手軽・ひとりで</span><span>手間がかかる・人数が要る</span></div>
 <div class="ladder" id="ladder"></div>
+<p style="margin:16px 0 0"><a class="act" href="koe.html">くわしいガイド：投票・住民監査請求・情報公開請求まで →</a></p>
 <p class="note">オンライン署名サイトの署名だけでは、法律上の手続にはなりません。国会への請願や直接請求に使うには、自筆の署名など各制度の条件を満たす必要があります。</p>
 </div></section>
 
@@ -580,8 +581,8 @@ const P=[
 ["意見募集（パブコメ）","5分","#0f7c7a","誰でも","e-Govのフォームに書くだけ","原則、案の公示から30日以上","省庁は出た意見を考慮して決め、結果を公示する",[["e-Gov 募集中の案件","https://public-comment.e-gov.go.jp/pcm/list?indexType=1"],["制度の説明","https://public-comment.e-gov.go.jp/contents/about-public-comment/"]]],
 ["省庁・官邸のご意見窓口","5分","#0f7c7a","誰でも","各サイトのフォーム","いつでも","施策づくりの参考にされる。官邸に送った意見は内容に応じて関係省庁へ回る",[["首相官邸（ご意見募集）","https://www.kantei.go.jp/"],["厚労省「国民の皆様の声」","https://www.mhlw.go.jp/form/pub/mhlw01/getmail/getmail.html"],["デジタル庁 参加ページ","https://www.digital.go.jp/get-involved"]]],
 ["議員に直接伝える","10分〜","#2b5fa8","誰でも","議員事務所への電話・メール・面会","いつでも","決まった手続はない。国会への請願を頼む入口にもなる",[["衆議院","https://www.shugiin.go.jp/"],["参議院","https://www.sangiin.go.jp/"]]],
-["国会への請願","数週間","#7a4fb3","国籍・年齢を問わない（国内に住む外国人や未成年も可）","要望をまとめた文書と署名、紹介してくれる議員","国会の会期中、会期末のおおむね1週間前まで","委員会で審査され、採択されて内閣での対応が適当とされたものは内閣へ送られる",[["衆議院 請願の手続","https://www.shugiin.go.jp/internet/itdb_annai.nsf/html/statics/tetuzuki/seigan.htm"],["参議院 請願の提出","https://www.sangiin.go.jp/japanese/annai/seigan.html"]]],
-["住民の直接請求（地方）","1〜2か月","#a86a00","その自治体の有権者","有権者の50分の1以上の署名","署名集めは都道府県で2か月、市町村で1か月以内","首長が意見をつけて議会にかける。地方税や手数料の条例は対象外",[["総務省の制度説明（PDF）","https://www.soumu.go.jp/main_content/000087295.pdf"],["大阪府の例","https://www.pref.osaka.lg.jp/o040010/houbun/chokusetu/index.html"]]],
+["国会への請願","数週間","#7a4fb3","誰でも（紹介してくれる議員が必要）","要望をまとめた文書と署名、紹介してくれる議員","国会の会期中、会期末のおおむね1週間前まで","委員会で審査され、採択されて内閣での対応が適当とされたものは内閣へ送られる",[["衆議院 請願の手続","https://www.shugiin.go.jp/internet/itdb_annai.nsf/html/statics/tetuzuki/seigan.htm"],["参議院 請願の提出","https://www.sangiin.go.jp/japanese/annai/seigan.html"]]],
+["住民の直接請求（地方）","1〜2か月","#a86a00","その自治体の有権者","有権者の50分の1以上の署名","署名集めは都道府県で2か月、市町村で1か月以内","首長が意見をつけて議会にかける。地方税や手数料の条例は対象外",[["総務省の制度説明","https://www.soumu.go.jp/main_sosiki/jichi_gyousei/bunken/chokusetsu_seikyu.html"],["大阪府の例","https://www.pref.osaka.lg.jp/o040010/houbun/chokusetu/index.html"]]],
 ["デモ・集会","数日前に申請","#b3541e","誰でも（主催者が申請）","公安委員会の許可。開催地の警察署（警備課）に申請","開催の48〜72時間前まで（都道府県や市の条例で違う）","交通の著しい混乱など、明らかな危険がない限り許可する基準（東京都の例）",[["警視庁の審査基準（PDF）","https://www.keishicho.metro.tokyo.lg.jp/about_mpd/johokoukai_portal/shinsa_syobun/shinsa/keibi.files/1_keibi_001.pdf"],["長野県警の案内","https://www.pref.nagano.lg.jp/police/shinsei/etc/demo.html"]]],
 ["選挙で選ぶ","選挙のたび","#c8361d","18歳以上の日本国籍の有権者","投票（期日前投票もできる）","選挙ごと","議員や首長そのものを選ぶ、いちばん直接の方法",[]]
 ];

@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>声を届ける・投票する｜霞が関ウォッチ</title>
+<meta name="description" content="パブリックコメント、国会への請願、直接請求、住民監査請求、情報公開請求、投票、デモの申請まで。法律で決まった参加の方法を、公式ページへのリンクつきでまとめました。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@700;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: the same neutral public register as the front page; how each channel works, nothing about what to say.
+   IDEA: a 区役所 counter guide: one card per window, who may use it, what it takes, when, and the official page.
+   PICTURE: a "いま" board first (Diet session, next election, open consultations), then the windows grouped by where they lead.
+   COLOUR and TYPE: white paper / navy ink, teal for links, vermilion only for dates that close soon; Zen Old Mincho titles, Noto Sans JP body.
+   LAYOUT: masthead, いま board, section links, six groups of cards, sources note, footer. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1520);--ink:light-dark(#14233d,#e8edf5);--mute:light-dark(#5b6575,#9aa6b8);
+--line:light-dark(#e1e5eb,#27313f);--panel:light-dark(#f3f6f8,#161f2c);--teal:light-dark(#0f7c7a,#4fc7c2);
+--red:light-dark(#c8361d,#ff7a62);--navy:light-dark(#14233d,#0a111b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--teal)}
+html{scroll-padding-top:72px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
+.mast{background:var(--navy);color:#fff;padding:clamp(18px,3vw,30px) 0 clamp(22px,3vw,32px)}
+.home{color:#c9d4e3;text-decoration:none;font-size:14px;font-weight:700}
+.home:hover{text-decoration:underline}
+.mast h1{font:900 clamp(30px,4.6vw,46px)/1.08 "Zen Old Mincho",serif;margin:8px 0 0;text-wrap:balance}
+.mast .lead{margin:10px 0 0;max-width:62ch;color:#c9d4e3;font-size:15px}
+.sns{margin:14px 0 0;display:flex;flex-wrap:wrap;gap:8px}.sns a{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border:1px solid #3b4d6b;border-radius:18px;color:#fff;text-decoration:none;font-size:14px;font-weight:700}.sns a:hover{background:#1c3560}
+.band{padding:clamp(24px,4vw,44px) 0}
+h2{font:900 clamp(23px,3vw,30px)/1.2 "Zen Old Mincho",serif;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 16px;max-width:70ch;font-size:15px}
+.nowb{background:var(--panel)}
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tile{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.tile .k{font-size:13px;color:var(--mute);font-weight:700}
+.tile .v{font:700 clamp(22px,2.6vw,28px)/1.2 "Zen Old Mincho",serif;white-space:nowrap}
+.tile .v.r{color:var(--red)}
+.tile p{margin:0;font-size:14px}
+.tile .go{margin-top:auto;font-size:14px}
+.toc{display:flex;gap:8px;overflow-x:auto;padding:16px 0 4px}
+.toc a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);text-decoration:none;color:var(--ink);font-weight:700;font-size:15px}
+.toc a:hover{border-color:var(--ink)}
+.grp{border-top:1px solid var(--line)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.card h3{margin:0;font:700 19px/1.3 "Zen Old Mincho",serif}
+.card .what{margin:0;font-size:15px}
+.card dl{margin:0;display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:5px 10px;font-size:14px;background:var(--panel);border-radius:8px;padding:9px 11px}
+.card dt{font-weight:700;color:var(--mute)}.card dd{margin:0}
+.card .src{margin-top:auto;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;padding-top:6px;border-top:1px solid var(--line)}
+.card .src a{text-decoration:none;font-weight:500}.card .src a:hover{text-decoration:underline}
+.note{font-size:14px;color:var(--mute);max-width:74ch}
+.callout{border-left:4px solid var(--red);background:var(--panel);border-radius:0 10px 10px 0;padding:10px 14px;margin:0 0 16px;font-size:15px;max-width:80ch}
+footer{padding:24px 0 40px;color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
+@media(max-width:900px){.board{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.card dl{grid-template-columns:minmax(0,1fr)}.card dd{margin-bottom:4px}}
+</style>
+</head>
+<body>
+<header class="mast"><div class="wrap">
+<a class="home" href="./">← 霞が関ウォッチ トップ</a>
+<h1>声を届ける・投票する</h1>
+<p class="lead">意見を出す、請願する、署名を集める、集会を開く、投票する。法律で決まった参加の方法を、窓口ごとに「だれが・何が要るか・いつまで」でまとめました。どの主張を勧めるものでもありません。手続の細部は必ずリンク先の公式ページで確かめてください。</p>
+<p class="sns"><a href="https://x.com/kasumi_watch">X</a><a href="https://www.threads.com/@kasumi_watch">Threads</a><a href="https://www.instagram.com/kasumi_watch/">Instagram</a><a href="https://www.youtube.com/@kasumi_watch">YouTube</a></p>
+</div></header>
+
+<section class="band nowb"><div class="wrap">
+<h2>いま動いていること</h2>
+<p class="sub">2026年12月6日時点で公式ページから確認した内容です。</p>
+<div class="board">
+<div class="tile"><span class="k">国会（第222回 臨時会）</span><span class="v r">12月12日まで</span><p>10月5日に召集、会期は69日間。請願の受付は会期末のおおむね1週間前までが例なので、この会期の受付はもう締め切られている可能性があります。</p><a class="go" href="https://www.shugiin.go.jp/internet/itdb_annai.nsf/html/statics/shiryo/kaiki.htm">衆議院 国会会期一覧 ↗</a></div>
+<div class="tile"><span class="k">次の大きな選挙（統一地方選挙）</span><span class="v">2027年4月11日・25日</span><p>4月11日は都道府県と指定都市、4月25日はそのほかの市・特別区・町村。任期が2027年3月1日〜5月31日に終わる首長・議員が対象です（令和8年法律第83号）。</p><a class="go" href="https://www.sangiin.go.jp/japanese/joho1/kousei/gian/222/meisai/m222080222016.htm">参議院 議案の情報 ↗</a></div>
+<div class="tile"><span class="k">いま意見を出せる国の案</span><span class="v" id="pcn">—</span><p>e-Govで意見募集中の案のうち、このサイトが取り上げたもの。締切は各案件のページで確認してください。</p><a class="go" href="./#koe">一覧を見る →</a></div>
+</div>
+<nav class="toc" aria-label="このページの項目">
+<a href="#kuni">国に意見を出す</a><a href="#kokkai">国会に求める</a><a href="#chiiki">住んでいるまちで</a><a href="#vote">投票する</a><a href="#atsumaru">集まって示す</a><a href="#shiraberu">調べる</a><a href="#shomei">オンライン署名</a>
+</nav>
+</div></section>
+
+<section class="band grp" id="kuni"><div class="wrap">
+<h2>国に意見を出す</h2>
+<p class="sub">ひとりで、いつでもできる方法です。</p>
+<div class="cards">
+<article class="card"><h3>パブリックコメント（意見公募手続）</h3>
+<p class="what">国が政令・省令・告示などを決める前に案を公表し、広く意見を募る手続です（行政手続法）。</p>
+<dl><dt>だれが</dt><dd>誰でも。氏名や連絡先の入力は案件ごとの要領によります</dd>
+<dt>やり方</dt><dd>e-Govの募集中の案件を選び、フォームに書いて提出。1件6,000字まで、添付ファイルは4MBまで（案件により上限が低いことがあります）</dd>
+<dt>期限</dt><dd>原則、案の公示から30日以上。締切後は受け付けられません</dd>
+<dt>その後</dt><dd>決定と同じころに、出た意見と省庁の考え方がe-Govで公示されます。考慮されるのは意見の数ではなく内容です</dd></dl>
+<div class="src"><a href="https://public-comment.e-gov.go.jp/pcm/list?indexType=1">募集中の案件 ↗</a><a href="https://public-comment.e-gov.go.jp/contents/about-public-comment/">制度の説明 ↗</a><a href="https://public-comment.e-gov.go.jp/contents/help/guide/submission.html">提出のしかた ↗</a></div></article>
+
+<article class="card"><h3>行政相談（総務省）</h3>
+<p class="what">国の行政への苦情・意見・要望を、総務省の行政評価局が受け付けて関係機関に伝える制度です。</p>
+<dl><dt>だれが</dt><dd>誰でも。匿名でも受け付けます</dd>
+<dt>やり方</dt><dd>インターネット（メールアドレスを送ると入力ページのURLが届く）、オンライン面談（平日9:00〜17:15、最長30分、2営業日前までに予約）、電話・FAX（最寄りの行政相談センター）</dd>
+<dt>期限</dt><dd>いつでも</dd></dl>
+<div class="src"><a href="https://www.soumu.go.jp/main_sosiki/hyouka/soudan.html">総務省 行政相談 ↗</a></div></article>
+
+<article class="card"><h3>各府省・官邸のご意見窓口</h3>
+<p class="what">各府省や首相官邸のサイトに、施策への意見や提案を送るフォームがあります。決まった審査手続はなく、施策づくりの参考として扱われます。</p>
+<dl><dt>だれが</dt><dd>誰でも</dd>
+<dt>やり方</dt><dd>各サイトの「ご意見」ページから。返信の有無は窓口によります</dd>
+<dt>期限</dt><dd>いつでも</dd></dl>
+<div class="src"><a href="https://www.kantei.go.jp/">首相官邸 ↗</a><a href="https://www.soumu.go.jp/menu_kyotsuu/opinions/index.html">総務省 ご意見・ご提案 ↗</a><a href="https://www.digital.go.jp/get-involved">デジタル庁 参加ページ ↗</a></div></article>
+
+<article class="card"><h3>議員に直接伝える</h3>
+<p class="what">選挙区の議員や関心のある議員の事務所に、電話・メール・面会で伝える方法です。法律上の手続はありませんが、国会への請願を頼む入口にもなります。</p>
+<dl><dt>だれが</dt><dd>誰でも</dd>
+<dt>やり方</dt><dd>衆議院・参議院のサイトの議員一覧から事務所の連絡先を探す</dd>
+<dt>期限</dt><dd>いつでも</dd></dl>
+<div class="src"><a href="https://www.shugiin.go.jp/">衆議院 ↗</a><a href="https://www.sangiin.go.jp/">参議院 ↗</a></div></article>
+</div>
+</div></section>
+
+<section class="band grp" id="kokkai"><div class="wrap">
+<h2>国会に求める</h2>
+<p class="sub">憲法16条の請願権にもとづく制度です。国会の会期中だけ受け付けます。</p>
+<p class="callout">いまの会期（第222回 臨時会）は12月12日まで。請願の受付は会期末のおおむね1週間前までが例です。今会期に間に合わなかった請願は、次の国会で出し直せます。</p>
+<div class="cards">
+<article class="card"><h3>国会への請願（衆議院）</h3>
+<p class="what">衆議院議長あての請願書を、議員の紹介で提出します。委員会で審査し、本会議で採択・不採択が決まります。</p>
+<dl><dt>だれが</dt><dd>個人（複数で出すときは代表者と「外○名」）。紹介議員が必要で、提出は議員か議員秘書が行います</dd>
+<dt>要るもの</dt><dd>表紙（「○○に関する請願書」、紹介議員の署名欄）、請願要旨と請願事項、署名簿。氏名は自筆が原則（印刷・複写なら押印）</dd>
+<dt>期限</dt><dd>召集日から、おおむね会期末の7日前まで。同じ人が同じ会期に同じ趣旨で重ねて出すことはできず、次の国会には持ち越されません</dd>
+<dt>その後</dt><dd>閉会後に紹介議員へ結果が知らされます。内閣に送られたものの処理経過は年2回報告されます</dd></dl>
+<div class="src"><a href="https://www.shugiin.go.jp/internet/itdb_annai.nsf/html/statics/tetuzuki/seigan.htm">衆議院 請願の手続 ↗</a></div></article>
+
+<article class="card"><h3>国会への請願（参議院）</h3>
+<p class="what">参議院でも同じく紹介議員を通じて提出し、委員会（行政への苦情は行政監視委員会）で審査されます。</p>
+<dl><dt>だれが</dt><dd>個人。団体は法人に限り総代の名義で出せます。紹介議員が必要</dd>
+<dt>要るもの</dt><dd>氏名は自署が原則（印字なら押印、拇印は不可）。書式・用紙は自由。外国語・点字は訳文を添付</dd>
+<dt>期限</dt><dd>召集日から会期の終わるおおむね1週間前まで</dd>
+<dt>その後</dt><dd>採択されて内閣に送るのが適当なものは内閣へ。内閣はおおむね年2回、処理経過を報告します</dd></dl>
+<div class="src"><a href="https://www.sangiin.go.jp/jpn/annai/seigan_ikenn/seigan.html">参議院 請願 ↗</a><a href="https://www.sangiin.go.jp/jpn/gikai/seigan_index.html">参議院 請願の状況 ↗</a></div></article>
+
+<article class="card"><h3>国会への陳情</h3>
+<p class="what">紹介議員なしで、要望を書いた文書を議長あてに送るものです。請願のような採択・不採択の審査はありません。</p>
+<dl><dt>だれが</dt><dd>誰でも</dd>
+<dt>やり方</dt><dd>住所・氏名（自筆が原則）を書いた陳情書を、衆議院議長あてに郵送など</dd>
+<dt>その後</dt><dd>件名と陳情者が衆議院公報・会議録に載り、議長が必要と認めたものは委員会に参考として送られます</dd></dl>
+<div class="src"><a href="https://www.shugiin.go.jp/internet/itdb_annai.nsf/html/statics/tetuzuki/seigan.htm">衆議院 請願・陳情の手続 ↗</a></div></article>
+</div>
+</div></section>
+
+<section class="band grp" id="chiiki"><div class="wrap">
+<h2>住んでいるまちで</h2>
+<p class="sub">都道府県・市区町村には、住民が使える法的な手続が国より多くあります。細部は自治体や議会ごとに違います。</p>
+<div class="cards">
+<article class="card"><h3>地方議会への請願・陳情</h3>
+<p class="what">議長あてに請願書を出すと、所管の委員会で審査されます。議員の紹介があれば請願、なければ陳情として受け付けるのが一般的です。</p>
+<dl><dt>だれが</dt><dd>議会により異なります（東京都議会では、国外に住む外国人は請願者・署名者になれません）</dd>
+<dt>やり方</dt><dd>請願書を議会の窓口に持参か郵送（東京都議会の例）</dd>
+<dt>期限</dt><dd>東京都議会では、会期最終日の前日正午までに受理したものがその議会で審査されます</dd>
+<dt>その後</dt><dd>審査は公開。採否が請願者に通知されます</dd></dl>
+<div class="src"><a href="https://www.gikai.metro.tokyo.lg.jp/petition/guide.html">東京都議会 請願・陳情 ↗</a></div></article>
+
+<article class="card"><h3>直接請求（条例・監査・解散・解職）</h3>
+<p class="what">有権者が一定数の署名を集めて、条例の制定・改廃、事務の監査、議会の解散、議員・首長の解職などを求める制度です（地方自治法）。</p>
+<dl><dt>だれが</dt><dd>その自治体の有権者</dd>
+<dt>署名数</dt><dd>条例の制定・改廃と事務の監査は有権者の50分の1以上。議会の解散と議員・首長の解職は3分の1以上（有権者40万人超の自治体は緩和あり）</dd>
+<dt>期間</dt><dd>署名集めは都道府県・指定都市で2か月以内、市町村で1か月以内</dd>
+<dt>その後</dt><dd>条例は首長が意見をつけて議会で議決。解散・解職は住民投票で過半数の同意があれば成立</dd></dl>
+<div class="src"><a href="https://www.soumu.go.jp/main_sosiki/jichi_gyousei/bunken/chokusetsu_seikyu.html">総務省 直接請求制度 ↗</a><a href="https://www.pref.osaka.lg.jp/o040010/houbun/chokusetu/index.html">大阪府の案内 ↗</a></div></article>
+
+<article class="card"><h3>住民監査請求</h3>
+<p class="what">自治体の公金の支出や契約などが違法・不当だと考えるとき、監査委員に監査と必要な措置を求める制度です。直接請求と違い、署名数の要件はありません。</p>
+<dl><dt>だれが</dt><dd>その自治体に住所がある住民（個人・法人とも）</dd>
+<dt>要るもの</dt><dd>請求書と、その行為を示す事実証明書</dd>
+<dt>期限</dt><dd>行為のあった日から1年以内（正当な理由があれば例外）</dd>
+<dt>その後</dt><dd>監査委員は60日以内に監査。結果に不服なら住民訴訟を起こせます</dd></dl>
+<div class="src"><a href="https://www.pref.chiba.lg.jp/kansa/chousei/juumin/index.html">千葉県の案内 ↗</a><a href="https://www.soumu.go.jp/main_content/000069658.pdf">総務省 資料（PDF） ↗</a></div></article>
+
+<article class="card"><h3>自治体のパブリックコメント</h3>
+<p class="what">国とは別に、多くの自治体が条例や要綱で独自の意見募集を設けています。都道府県・指定都市・中核市ではほぼすべてにあります（総務省調査、2017年時点）。</p>
+<dl><dt>だれが</dt><dd>自治体ごとの決まりによる</dd>
+<dt>やり方</dt><dd>住んでいる自治体のサイトの「パブリックコメント」「意見募集」ページから</dd></dl>
+<div class="src"><a href="https://www.soumu.go.jp/main_content/000541279.pdf">総務省 調査結果（PDF） ↗</a></div></article>
+</div>
+</div></section>
+
+<section class="band grp" id="vote"><div class="wrap">
+<h2>投票する</h2>
+<p class="sub">議員や首長そのものを選ぶ、いちばん直接の方法です。次は2027年4月の統一地方選挙です。</p>
+<div class="cards">
+<article class="card"><h3>選挙権と選挙人名簿</h3>
+<p class="what">国政・地方とも、満18歳以上の日本国民が投票できます。地方選挙は、その自治体に3か月以上住んでいることも条件です。</p>
+<dl><dt>名簿</dt><dd>住民票ができてから3か月以上その市区町村の住民基本台帳に載っていると、選挙人名簿に登録されます</dd>
+<dt>引っ越し</dt><dd>転居して3か月未満でも、前の住所に3か月以上住んでいれば前の住所地で投票できます。行けないときは不在者投票</dd>
+<dt>立候補</dt><dd>衆議院・都道府県議・市区町村長・市区町村議は25歳以上、参議院・知事は30歳以上</dd></dl>
+<div class="src"><a href="https://www.soumu.go.jp/senkyo/senkyo_s/naruhodo/naruhodo02.html">総務省 選挙権と被選挙権 ↗</a><a href="https://www.soumu.go.jp/senkyo/senkyo_s/naruhodo/naruhodo07.html">総務省 選挙人名簿 ↗</a></div></article>
+
+<article class="card"><h3>期日前投票・不在者投票</h3>
+<p class="what">投票日に行けない人のための方法です。</p>
+<dl><dt>期日前</dt><dd>公示・告示の翌日から投票日の前日まで、市区町村の期日前投票所で（土日も可、原則8:30〜20:00）。宣誓書を出すだけです</dd>
+<dt>不在者</dt><dd>出張先などの滞在先、指定の病院・老人ホーム、一定の障害がある人の郵便投票など</dd></dl>
+<div class="src"><a href="https://www.soumu.go.jp/senkyo/senkyo_s/naruhodo/naruhodo05.html">総務省 いろいろな投票制度 ↗</a></div></article>
+
+<article class="card"><h3>海外から投票する（在外選挙）</h3>
+<p class="what">海外に住む18歳以上の日本国民が、国政選挙（衆院選・参院選・最高裁判所裁判官国民審査）に投票できる制度です。地方選挙は対象外です。</p>
+<dl><dt>登録</dt><dd>出国時に市区町村で、または在外公館で申請して在外選挙人証を受け取る</dd>
+<dt>投票</dt><dd>在外公館、郵便、一時帰国時の国内での投票</dd></dl>
+<div class="src"><a href="https://www.soumu.go.jp/senkyo/senkyo_s/naruhodo/naruhodo05.html">総務省 在外選挙 ↗</a></div></article>
+
+<article class="card"><h3>選挙の日程を調べる</h3>
+<p class="what">個別の選挙の日程や投票所は、住んでいる自治体の選挙管理委員会が知らせます。全国の任期満了の予定は総務省がまとめています。</p>
+<dl><dt>次の選挙</dt><dd>統一地方選挙：2027年4月11日（都道府県・指定都市）、4月25日（そのほかの市・特別区・町村）</dd></dl>
+<div class="src"><a href="https://www.soumu.go.jp/menu_seisaku/senkyo/index.html">総務省 選挙 ↗</a><a href="https://www.soumu.go.jp/senkyo/senkyo_s/data/ninki/ichiran.html">任期満了日の予定 ↗</a></div></article>
+</div>
+</div></section>
+
+<section class="band grp" id="atsumaru"><div class="wrap">
+<h2>集まって示す</h2>
+<p class="sub">デモや集会は、多くの都道府県で公安条例による許可が必要です。ここでは東京都の例を載せています。ほかの地域は管轄の警察署で確認してください。</p>
+<div class="cards">
+<article class="card"><h3>デモ・集会の許可（東京都）</h3>
+<p class="what">道路や公共の場所での集会・集団行進、場所を問わない集団示威運動には、東京都公安委員会の許可が必要です。</p>
+<dl><dt>だれが</dt><dd>主催者（個人、または団体の代表者）</dd>
+<dt>やり方</dt><dd>許可申請書3通を、開催地を管轄する警察署（警備課）を通して提出</dd>
+<dt>期限</dt><dd>実施の72時間前まで</dd>
+<dt>基準</dt><dd>公共の安寧に直接の危険が明らかな場合を除き、許可しなければならないと定められています。条件がつくことがあります</dd></dl>
+<div class="src"><a href="https://www.reiki.metro.tokyo.lg.jp/reiki/reiki_honbun/g101RG00002205.html">東京都の条例 ↗</a><a href="https://www.keishicho.metro.tokyo.lg.jp/about_mpd/johokoukai_portal/shinsa_syobun/shinsa/keibi.files/1_keibi_001.pdf">警視庁 審査基準（PDF） ↗</a></div></article>
+
+<article class="card"><h3>道路使用許可</h3>
+<p class="what">道路を通行以外の目的で使い、一般の交通に大きく影響するときは、管轄の警察署長の許可が要ります（道路交通法77条）。デモとの関係は警察署で確認してください。</p>
+<dl><dt>やり方</dt><dd>東京では警察署の交通規制係に申請（平日8:30〜16:30）。e-Gov電子申請もできます</dd>
+<dt>手数料</dt><dd>工事・作業以外は2,100円（東京）</dd></dl>
+<div class="src"><a href="https://www.keishicho.metro.tokyo.lg.jp/tetsuzuki/kotsu/road_permission.html">警視庁 道路使用許可 ↗</a><a href="https://www.npa.go.jp/bureau/traffic/seibi2/shinsei-todokede/dourosiyoukyoka/permission.html">警察庁の説明 ↗</a></div></article>
+</div>
+</div></section>
+
+<section class="band grp" id="shiraberu"><div class="wrap">
+<h2>調べる</h2>
+<p class="sub">意見を出す前に、国が持っている資料を自分で確かめる方法です。</p>
+<div class="cards">
+<article class="card"><h3>情報公開請求（行政文書の開示請求）</h3>
+<p class="what">国の行政機関が持っている文書の開示を求める制度です（行政機関情報公開法）。</p>
+<dl><dt>だれが</dt><dd>何人も（国籍や住所を問いません）</dd>
+<dt>やり方</dt><dd>文書を持つ機関に開示請求書を出す（窓口・郵送）。e-Gov電子申請でもできます</dd>
+<dt>費用</dt><dd>請求1件300円（オンラインは200円）。コピーなどの実費は別</dd>
+<dt>期限</dt><dd>開示するかどうかは原則30日以内に決まります（延長あり）。不服なら審査請求ができます</dd></dl>
+<div class="src"><a href="https://www.soumu.go.jp/main_sosiki/gyoukan/kanri/jyohokokai/gaiyo.html">総務省 制度の概要 ↗</a><a href="https://www.soumu.go.jp/main_sosiki/gyoukan/kanri/jyohokokai/tesuuryou.html">手数料 ↗</a></div></article>
+</div>
+</div></section>
+
+<section class="band grp" id="shomei"><div class="wrap">
+<h2>オンライン署名</h2>
+<p class="sub">民間のサイトで誰でも署名を集められます。ただし、その署名だけでは国会への請願や直接請求のような法律上の手続にはなりません。使うには、上の各制度の条件（自筆の署名、紹介議員など）を満たす必要があります。</p>
+<div class="cards">
+<article class="card"><h3>Change.org</h3>
+<p class="what">誰でも署名キャンペーンを立ち上げたり、署名したりできる民間のオンライン署名サイトです。</p>
+<div class="src"><a href="https://www.change.org/l/jp">Change.org 日本 ↗</a></div></article>
+</div>
+<p class="note" style="margin-top:16px">このページの内容は2026年12月6日に各公式ページで確認しました。制度は変わることがあるので、使う前にリンク先で最新の情報を確かめてください。</p>
+</div></section>
+
+<footer><div class="wrap">編集: Ken　・　すべての項目は公式ページにリンクしています。特定の主張や団体への参加を勧めるものではありません。　<a href="./">トップに戻る</a></div></footer>
+
+<script>
+{
+fetch("data.json").then(r=>r.ok?r.json():null).then(d=>{
+  if(!d||!Array.isArray(d.releases))return;
+  const n=d.releases.filter(r=>r&&r["種類"]==="意見募集").length;
+  document.getElementById("pcn").textContent=n+"件";
+}).catch(()=>{});
+}
+</script>
+</body>
+</html>
