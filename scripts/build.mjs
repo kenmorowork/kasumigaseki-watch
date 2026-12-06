@@ -48,7 +48,7 @@ swap("recent label", /\d+月\d+日〜(?:\d+月)?\d+日の新着/g, `${label}の�
 // 5. Last-updated line in the masthead.
 const u = jstParts(new Date(db.updated));
 const [y, mo, da] = u.date.split("-").map(Number);
-swap("proto", /<span class="proto">[^<]*<\/span>/, `<span class="proto">最終更新 ${y}年${mo}月${da}日 ${u.time}　各省庁の公式サイトから1時間ごとに自動取得</span>`);
+swap("proto", /<span class="proto">[^<]*<\/span>/, `<span class="proto">最終更新 ${y}年${mo}月${da}日 ${u.time}　各省庁の公式サイトから毎朝自動取得</span>`);
 
 // 6. 官報: the two newest days.
 const kd = Object.keys(kanpo).sort().reverse().slice(0, 2);

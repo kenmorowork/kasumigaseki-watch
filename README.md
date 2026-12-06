@@ -1,13 +1,13 @@
 # 霞が関ウォッチ サイト
 
-各省庁・国会・e-Gov・官報の新着を1時間ごとに集め、出典つきの一覧ページを作る。編集: Ken。
+各省庁・国会・e-Gov・官報の新着を毎朝1回集め、出典つきの一覧ページを作る。編集: Ken。
 
 ## 仕組み
 1. `scripts/collect.mjs` が `config/sources.json` の14か所（公式RSS 8、ページ読み取り 5、官報）を取得し、新しい発表だけを `data/releases.json` に足す。
 2. 種類（国会・意見募集・閣議/法令/認可 など）とテーマは `config/rules.json` のキーワード規則で機械的に付ける。人の評価は入れない。自動で付いたテーマには「対象は未確認」と表示する。
 3. `scripts/build.mjs` が Ken のデザイン（`template/source-v2.html`）にデータを差し込み、`docs/index.html` を作る。表示は直近14日分。
 4. `scripts/sync-sheet.mjs` が直近3日分をスプレッドシート「霞が関ウォッチ サイトDB」に送る。シート側（`apps-script/Code.gs`）が重複を除いて追記する。
-5. `.github/workflows/hourly.yml` が毎時これを実行し、データをコミットする。
+5. `.github/workflows/hourly.yml` が毎朝7時（日本時間）にこれを実行し、データをコミットする。
 
 ## 公開について
 公開（GitHub Pages）は、リポジトリ変数 `PUBLISH` を `true` にしたときだけ動く。それまではどこにも公開されない。

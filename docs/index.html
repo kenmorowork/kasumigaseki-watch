@@ -114,6 +114,7 @@ footer{padding:24px 0 40px;color:var(--mute);font-size:13px;border-top:1px solid
 @media(max-width:900px){.lanes{grid-template-columns:minmax(0,1fr)}.fbar{grid-template-columns:minmax(0,1fr)}.kanpo{text-align:left}}
 @media(max-width:600px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}.strip button:nth-child(2){border-right:0}.strip button:nth-child(-n+2){border-bottom:1px solid #33445f}.it{grid-template-columns:minmax(0,1fr)}.it .who{display:flex;gap:8px}.it .who em{display:inline}.seg{width:100%}.seg button{flex:1}}
 @media(prefers-reduced-motion:no-preference){.card,.it{animation:in .25s ease-out both}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
+.follow{margin:0 0 10px;font-weight:700}.follow a{margin:0 2px}
 </style>
 </head>
 <body>
@@ -124,7 +125,7 @@ footer{padding:24px 0 40px;color:var(--mute);font-size:13px;border-top:1px solid
 <h1>霞が関ウォッチ</h1>
 <p class="bio">大きなニュースの陰に埋もれた政府発表も、中立的な立場から、見逃さず出典つきで届けます。</p>
 </div>
-<span class="proto">最終更新 2026年12月6日 13:48　各省庁の公式サイトから1時間ごとに自動取得</span>
+<span class="proto">最終更新 2026年12月6日 13:48　各省庁の公式サイトから毎朝自動取得</span>
 </div>
 <div class="strip" id="strip"></div>
 </div>
@@ -169,7 +170,7 @@ footer{padding:24px 0 40px;color:var(--mute);font-size:13px;border-top:1px solid
 <div id="list" aria-live="polite"></div>
 </section>
 
-<footer><div class="wrap">編集: Ken　・　すべての項目は発表元の公式ページにリンクしています。「対象」「段階」は見出しから読み取れる範囲の目安で、評価は加えていません。</div></footer>
+<footer><div class="wrap"><p class="follow">毎朝の新着はSNSでも届けます：<a href="https://x.com/kasumi_watch">X</a>・<a href="https://www.threads.com/@kasumi_watch">Threads</a>・<a href="https://www.instagram.com/kasumi_watch/">Instagram</a>・<a href="https://www.youtube.com/@kasumi_watch">YouTube</a></p>編集: Ken　・　すべての項目は発表元の公式ページにリンクしています。「対象」「段階」は見出しから読み取れる範囲の目安で、評価は加えていません。</div></footer>
 
 <script>
 {
