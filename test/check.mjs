@@ -12,6 +12,11 @@ t("e-Gov malformed date fixed, 意見募集, 在留 theme", () => { const r = by
 t("MIC keeps only s-news", () => { assert.ok(by("01toukei04_fixture")); assert.equal(by("sitemap"), undefined); });
 t("page: dated row added, undated nav skipped", () => { assert.ok(by("press_09999")); assert.equal(by("press_00001"), undefined); assert.equal(by("press_09999")["掲載日"], "2026-12-04"); });
 t("衆議院 Shift_JIS page, 令和 date, 国会", () => { const r = by("keika/FIXTURE"); assert.equal(r["掲載日"], "2026-12-04"); assert.equal(r["種類"], "国会"); });
-t("IDs continue per day", () => { const ids = added.filter((r) => r["掲載日"] === "2026-12-04").map((r) => r.ID).sort(); assert.equal(ids[0], "KW-20261204-001"); });
+t("IDs continue per day", () => {
+  // New IDs for a day carry on after that day's IDs already in the database, with no gaps or repeats.
+  const before = readJSON("data/releases.json").releases.filter((r) => r["掲載日"] === "2026-12-04" && !added.some((a) => a.ID === r.ID)).length;
+  const ids = added.filter((r) => r["掲載日"] === "2026-12-04").map((r) => r.ID).sort();
+  ids.forEach((id, i) => assert.equal(id, `KW-20261204-${String(before + i + 1).padStart(3, "0")}`));
+});
 t("官報 links parsed", () => { const k = readJSON("data/kanpo.json"); assert.ok(k["20261204"]["本紙"].endsWith("20261204h018420000f.html")); assert.ok(k["20261204"]["号外"]); });
 t("unreachable sources reported, not fatal", () => { const s = readJSON("data/source-status.json").sources; assert.equal(s.find((x) => x.id === "mofa").ok, false); });
