@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>霞が関ウォッチ 試作版</title>
+<title>霞が関ウォッチ｜政府発表を出典つきで</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@700;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -168,20 +168,6 @@ footer{padding:24px 0 40px;color:var(--mute);font-size:13px;border-top:1px solid
 </div>
 <div id="list" aria-live="polite"></div>
 </section>
-
-<div class="wrap" style="margin-top:32px">
-<details class="memo"><summary>制作メモ（公開前に外す）：情報源・更新の仕組み・決めること</summary>
-<p class="sub">12月3日にこの環境から実際に取りに行った結果。赤い発表元は公式RSSがあり、いちばん安定して自動更新できます。更新は GitHub Actions で1時間ごとに取得し、GitHub Pages で無料公開する想定です。</p>
-<div class="lanes" id="lanes"></div>
-<ol class="dec">
-<li><b>置き場所：</b>GitHub Pages（推奨）か Cloudflare Pages。どちらも無料ですが、アカウントの作成か利用はあなたの操作が必要です。</li>
-<li><b>海外からの取得：</b>自動実行は海外のサーバーで動くため、経産省・防衛省のように海外からの取得を拒むサイトは別の取り方が要ります。</li>
-<li><b>くらしの仕分け：</b>この試作では、テーマと「対象」を見出しから人が付けています。自動化するなら、キーワード規則＋AIで下書きし、人が確認する形になります。</li>
-<li><b>A/Bの決め方：</b>本番で比べるなら、来訪者を半分ずつAとBに振り分け、出典リンクのクリック率と再訪率で判断します。アクセス解析の導入が前提です。</li>
-<li><b>アドレス：</b>無料アドレス（例: ユーザー名.github.io）のままか、独自ドメインを取るか（有料）。</li>
-</ol>
-</details>
-</div>
 
 <footer><div class="wrap">編集: Ken　・　すべての項目は発表元の公式ページにリンクしています。「対象」「段階」は見出しから読み取れる範囲の目安で、評価は加えていません。</div></footer>
 
@@ -386,12 +372,6 @@ $("ladder").innerHTML=P.map(([n,e,c,who,need,when,how,ls])=>`<article class="run
 const PC=D.filter(r=>r.kind[0]==="意見募集");
 $("nowc").textContent=`${PC.length}件`;
 $("nowlist").innerHTML=PC.map(r=>`<div class="nr"><div>${esc(r[4])}<small>${dshort(r[2])}掲載・${esc(r[1]||"e-Gov")}${r.th?"・"+esc(r.th[1]):""}</small></div><a class="act" href="${esc(r[5])}">意見を出す ↗</a></div>`).join("");
-const L=[
-["公式RSSで自動取得","いちばん安定。1時間ごとの自動更新に向く","f","#c8361d",["内閣府","総務省","厚生労働省","国土交通省","デジタル庁","農林水産省","金融庁","e-Gov意見募集"]],
-["ページを読み取って取得","今日は取れた。サイトの作りが変わると直しが要る","","#0f7c7a",["外務省","環境省","文部科学省","消費者庁","衆議院","官報"]],
-["別の方法が必要","今回は取れなかった、または月別一覧しかない","d","#6b7486",["経済産業省","防衛省","法務省","首相官邸","財務省"]]
-];
-$("lanes").innerHTML=L.map(([h,p,c,col,xs])=>`<div class="lane"><h4>${esc(h)}（${xs.length}）</h4><p>${esc(p)}</p>${xs.map(x=>`<span class="pill ${c}" style="--c:${col}">${esc(x)}</span>`).join("")}</div>`).join("");
 lrender();render();
 }
 </script>
