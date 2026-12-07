@@ -127,7 +127,7 @@ footer{padding:24px 0 40px;color:var(--mute);font-size:13px;border-top:1px solid
 <p class="bio">大きなニュースの陰に埋もれた政府発表も、中立的な立場から、見逃さず出典つきで届けます。</p>
 <p class="sns"><a href="https://x.com/kasumi_watch">X</a><a href="https://www.threads.com/@kasumi_watch">Threads</a><a href="https://www.instagram.com/kasumi_watch/">Instagram</a><a href="https://www.youtube.com/@kasumi_watch">YouTube</a><a href="koe.html">声を届ける・投票する</a></p>
 </div>
-<span class="proto">最終更新 2026年12月7日 07:46　各省庁の公式サイトから毎朝自動取得</span>
+<span class="proto">最終更新 2026年12月8日 08:04　各省庁の公式サイトから毎朝自動取得</span>
 </div>
 <div class="strip" id="strip"></div>
 </div>
@@ -166,7 +166,7 @@ footer{padding:24px 0 40px;color:var(--mute);font-size:13px;border-top:1px solid
 <div class="band" style="padding-bottom:0"><h2>すべての発表</h2><p class="sub" style="margin:0">各省庁・国会・e-Gov・官報の新着を、日付ごとに全件。</p></div>
 <div class="fbar">
 <div class="r1"><input type="search" id="q" placeholder="キーワード（例: 鳥インフルエンザ、NISA）" aria-label="キーワードで探す"><select id="org" aria-label="発表元"></select></div>
-<div class="kanpo">官報 12月4日 <a href="https://www.kanpo.go.jp/20261204/20261204h01842/20261204h018420000f.html">本紙</a>・<a href="https://www.kanpo.go.jp/20261204/20261204g00263/20261204g002630000f.html">号外</a>・<a href="https://www.kanpo.go.jp/20261204/20261204c00224/20261204c002240000f.html">政府調達</a>　12月3日 <a href="https://www.kanpo.go.jp/20261203/20261203h01841/20261203h018410000f.html">本紙</a>・<a href="https://www.kanpo.go.jp/20261203/20261203g00262/20261203g002620000f.html">号外</a>・<a href="https://www.kanpo.go.jp/20261203/20261203c00223/20261203c002230000f.html">政府調達</a></div>
+<div class="kanpo">官報 12月7日 <a href="https://www.kanpo.go.jp/20261207/20261207h01843/20261207h018430000f.html">本紙</a>・<a href="https://www.kanpo.go.jp/20261207/20261207g00264/20261207g002640000f.html">号外</a>・<a href="https://www.kanpo.go.jp/20261207/20261207c00225/20261207c002250000f.html">政府調達</a>　12月4日 <a href="https://www.kanpo.go.jp/20261204/20261204h01842/20261204h018420000f.html">本紙</a>・<a href="https://www.kanpo.go.jp/20261204/20261204g00263/20261204g002630000f.html">号外</a>・<a href="https://www.kanpo.go.jp/20261204/20261204c00224/20261204c002240000f.html">政府調達</a></div>
 <div class="chips" id="types" role="group" aria-label="発表の種類"></div>
 <div class="active" id="active"></div>
 </div>
@@ -178,6 +178,27 @@ footer{padding:24px 0 40px;color:var(--mute);font-size:13px;border-top:1px solid
 <script>
 {
 const D=[
+["文部科学省","","2026-12-14","","2026年度全国高校生フォーラム 表彰校の決定について","https://www.mext.go.jp/b_menu/houdou/2020/1422292_00009.htm","",""],
+["金融庁","","2026-12-08","","国際関係,バーゼル銀行監督委員会による市中協議文書「技術的改訂―各種の技術的改訂」について公表しました。","https://www.fsa.go.jp/inter/bis/20261207/20261207.html","",""],
+["金融庁","","2026-12-08","","採用,職員を募集しています。（金融機関のシステムリスクに関する企画業務等に従事する職員）","https://www.fsa.go.jp/common/recruit/r8/ginnsyou-15/ginnsyou-15.html","",""],
+["デジタル庁","","2026-12-07","18:37","AI・デジタル改革推進会議（第2回）の決定事項等（AI・デジタル改革中間整理の資料等）を掲載しました","https://www.digital.go.jp/councils/ai_digital","",""],
+["農林水産省","","2026-12-07","18:00","愛知県で確認された高病原性鳥インフルエンザ（国内4例目）の遺伝子解析結果並びに患畜及びNA亜型の確定について","https://www.maff.go.jp/j/press/syouan/douei/261207_1.html","f","見出しから自動で分類（対象は未確認）"],
+["農林水産省","","2026-12-07","18:00","新潟県で確認された高病原性鳥インフルエンザ（国内5例目）の遺伝子解析結果並びに患畜及びNA亜型の確定について","https://www.maff.go.jp/j/press/syouan/douei/261207.html","f","見出しから自動で分類（対象は未確認）"],
+["内閣府","経済社会総合研究所","2026-12-07","13:28","景気動向指数（令和8年10月分速報）","https://www.esri.cao.go.jp/jp/stat/di/di.html","",""],
+["内閣府","","2026-12-07","10:37","2026年度「コンテンツ地方創生拠点」の公募開始について【１月８日(金)正午締切】","https://www.cao.go.jp/cool_japan/koujunkan/sentei/2026.html","",""],
+["総務省","","2026-12-07","05:00","放送システム委員会報告（案）に対する意見募集","https://www.soumu.go.jp/menu_news/s-news/01ryutsu08_02000336.html","",""],
+["国土交通省","","2026-12-07","05:00","奄美群島振興開発審議会委員の任命について","http://www.mlit.go.jp/report/press/kokudoseisaku12_hh_000148.html","",""],
+["国土交通省","","2026-12-07","05:00","第２回「鉛製給水管の布設替えに関する手引き」改定検討会を開催します～鉛製給水管の早期解消に向けた取組推進のために～","http://www.mlit.go.jp/report/press/mizukokudo13_hh_000777.html","",""],
+["国土交通省","","2026-12-07","05:00","第３回 持続可能な鉄道ネットワークの在り方に関する検討小委員会の開催について","http://www.mlit.go.jp/report/press/tetsudo01_hh_000269.html","",""],
+["国土交通省","","2026-12-07","05:00","国際海運のカーボンニュートラルに向けた条約交渉、分裂から再び軌道に～国際海事機関（IMO）第85回海洋環境保護委員会（11/30～12/４）の開催結果～","http://www.mlit.go.jp/report/press/kaiji07_hh_000407.html","",""],
+["国土交通省","","2026-12-07","05:00","加藤副大臣が日ＡＳＥＡＮ交通大臣会合に出席しました","http://www.mlit.go.jp/report/press/sogo05_hh_000429.html","",""],
+["e-Gov","","2026-12-07","","食品表示基準及び食品表示法第六条第八項に規定するアレルゲン、消費期限、食品を安全に摂取するために加熱を要するかどうかの別その他の食品を摂取する際の安全性に重要な影響を及ぼす事項等を定める内閣府令の一部を改正する内閣府令（案）に関する意見募集について","https://public-comment.e-gov.go.jp/servlet/Public?CLASSNAME=PCMMSTDETAIL&id=235080089&Mode=0","f","見出しから自動で分類（対象は未確認）"],
+["e-Gov","","2026-12-07","","サプリメント食品に係る規格基準の策定等に関する御意見の募集について","https://public-comment.e-gov.go.jp/servlet/Public?CLASSNAME=PCMMSTDETAIL&id=235110036&Mode=0","f","見出しから自動で分類（対象は未確認）"],
+["e-Gov","","2026-12-07","","「乳及び乳製品の成分規格等に関する命令の一部を改正する内閣府令（案）」に関する御意見の募集について","https://public-comment.e-gov.go.jp/servlet/Public?CLASSNAME=PCMMSTDETAIL&id=235110037&Mode=0","",""],
+["環境省","","2026-12-07","","中央環境審議会水環境・土壌農薬部会土壌制度小委員会（第11回）の開催について","https://www.env.go.jp/press/press_05914.html","f","見出しから自動で分類（対象は未確認）"],
+["環境省","","2026-12-07","","公害健康被害補償不服審査会の裁決について","https://www.env.go.jp/press/110729_00041.html","h","見出しから自動で分類（対象は未確認）"],
+["文部科学省","","2026-12-07","","科学技術・学術審議会生命倫理・安全部会ヒト受精胚等を用いる研究に関する専門委員会（第17回）を開催します","https://www.mext.go.jp/b_menu/shingi/gijyutu/gijyutu25/kaisai/1411424_00015.html","",""],
+["消費者庁","","2026-12-07","","食品表示基準及び食品表示法第六条第八項に規定するアレルゲン、消費期限、食品を安全に摂取するために加熱を要するかどうかの別その他の食品...","https://www.caa.go.jp/notice/entry/048395/","f","見出しから自動で分類（対象は未確認）"],
 ["金融庁","","2026-12-06","","企業会計審議会第３回サステナビリティ情報保証部会議事録について掲載しました。","https://www.fsa.go.jp/singi/singi_kigyou/gijiroku/hoshou/20261029.html","",""],
 ["金融庁","","2026-12-06","","企業会計審議会総会の開催について掲載しました。","https://www.fsa.go.jp/news/r8/singi/20261211.html","",""],
 ["金融庁","","2026-12-06","","監査法人及び公認会計士の懲戒処分等について公表しました。","https://www.fsa.go.jp/news/r8/sonota/20261204-1/20261204.html","",""],
@@ -225,6 +246,7 @@ const D=[
 ["消費者庁","","2026-12-04","","消費生活用製品の重大製品事故:リコール製品で火災等(電気シェーバー、ポータブル液晶テレビ)(12月4日)","https://www.caa.go.jp/notice/entry/048399/","f","見出しから自動で分類（対象は未確認）"],
 ["消費者庁","","2026-12-04","","消費者支援機構関西と合同会社ユー・エス・ジェイとの間の訴訟に関する最高裁決定について","https://www.caa.go.jp/notice/entry/048320/","",""],
 ["衆議院","","2026-12-04","","法律案等審査経過概要 第222回国会 地方公務員災害補償法及び地方公務員等共済組合法の一部を改正する法律案（内閣提出第5号）","https://www.shugiin.go.jp/internet/itdb_iinkai.nsf/html/gianrireki/222_222_kakuho_5.htm","s","見出しから自動で分類（対象は未確認）"],
+["環境省","","2026-12-04","","令和８年度脱炭素型循環経済システム構築促進事業 （うち、プラスチック等資源循環システム構築実証事業）（間接補助事業）の３次公募結果について","https://www.env.go.jp/press/press_05903.html","",""],
 ["デジタル庁","","2026-12-03","17:59","AI・デジタル改革推進専門調査会（第2回）を開催しました","https://www.digital.go.jp/councils/ai-digital-expert/593ce00b-e109-4394-b879-79f42bc8e8c3","",""],
 ["内閣府","消費者委員会","2026-12-03","15:32","第16回人工知能（AI）技術の利用と消費者問題に関する専門調査会【12月10日開催】","https://www.cao.go.jp/consumer/kabusoshiki/ai_technology/016/kaisai/index.html","f","AIを使ったサービスを利用する消費者"],
 ["内閣府","食品安全委員会","2026-12-03","13:42","肥料・飼料等専門調査会（第218回）の開催について（非公開）【12月10日開催】","https://www.fsc.go.jp/senmon/hisiryou/annai/hisiryou_annai_218.html","",""],
@@ -442,36 +464,7 @@ const D=[
 ["環境省","","2026-11-24","","第27回日中韓三カ国環境大臣会合（TEMM27）の開催について","https://www.env.go.jp/press/press_05849.html","",""],
 ["環境省","","2026-11-24","","「令和８年度第60回全国野生生物保護活動発表大会」の開催及び参加校（環境大臣賞等受賞校）の決定について","https://www.env.go.jp/press/press_05839.html","",""],
 ["環境省","","2026-11-24","","令和８年度スクラップヤード環境対策技術検討会（第４回）の開催について","https://www.env.go.jp/press/press_05790.html","",""],
-["環境省","","2026-11-24","","株式会社ＪＴＢによる、あなたの「好き」が国立公園の力になる新プロジェクト「HELLO NATIONAL PARKS」の開始について","https://www.env.go.jp/press/press_05873.html","",""],
-["農林水産省","","2026-11-23","08:00","愛知県における高病原性鳥インフルエンザの疑似患畜の確認（国内3例目）及び「農林水産省鳥インフルエンザ防疫対策本部」の持ち回り開催について","https://www.maff.go.jp/j/press/syouan/douei/261123.html","f","見出しから自動で分類（対象は未確認）"],
-["農林水産省","","2026-11-20","21:00","栃木県における豚熱の患畜の確認（国内109例目）及び「農林水産省豚熱・アフリカ豚熱防疫対策本部」の持ち回り開催について","https://www.maff.go.jp/j/press/syouan/douei/261120.html","f","見出しから自動で分類（対象は未確認）"],
-["農林水産省","","2026-11-20","17:41","農林水産省とペルー共和国農業開発灌漑省との協力覚書の締結について","https://www.maff.go.jp/j/press/y_kokusai/kokkyo/261120.html","",""],
-["農林水産省","","2026-11-20","17:00","米に関するマンスリーレポート（令和8年11月号）の公表について","https://www.maff.go.jp/j/press/nousan/kikaku/261120.html","",""],
-["農林水産省","","2026-11-20","16:30","株式会社ヤマセによる無登録肥料の生産・販売について","https://www.maff.go.jp/j/press/syouan/nouan/261120_1.html","",""],
-["農林水産省","","2026-11-20","16:00","令和8年産の水田における作付状況について","https://www.maff.go.jp/j/press/nousan/s_taisaku/261120.html","",""],
-["厚生労働省","","2026-11-20","14:00","令和９年３月大学等卒業予定者の就職内定状況（10月１日現在）を公表します","https://www.mhlw.go.jp/stf/houdou/0000184815_00068.html","w","来春卒業予定の大学生とその家族"],
-["農林水産省","","2026-11-20","14:00","令和9年産さとうきび・でん粉原料用かんしょに係る生産者交付金の単価の決定について","https://www.maff.go.jp/j/press/nousan/chiiki/261120.html","",""],
-["農林水産省","","2026-11-20","10:00","武部農林水産大臣の国内出張について","https://www.maff.go.jp/j/press/kanbo/bunsyo/saigai/261120.html","",""],
-["環境省","","2026-11-20","","国連気候変動枠組条約第31回締約国会議（COP31）、京都議定書第21回締約国会合（CMP21）及びパリ協定第８回締約国会合（CMA8）が開催されました","https://www.env.go.jp/press/press_05878.html","",""],
-["環境省","","2026-11-20","","自然関連財務情報開示をめぐる最新動向に関するセミナーの開催について","https://www.env.go.jp/press/press_05852.html","",""],
-["環境省","","2026-11-20","","令和８年度第３回グリーンファイナンスセミナーの開催について","https://www.env.go.jp/press/press_05811.html","",""],
-["環境省","","2026-11-20","","令和８年度運輸部門等の脱炭素化に向けた先進的システム社会実装促進事業の二次公募の公募結果及び三次公募について","https://www.env.go.jp/press/press_05809.html","",""],
-["環境省","","2026-11-20","","「令和８年度中国四国地方資源循環自治体フォーラム」の開催について","https://www.env.go.jp/press/press_05823.html","",""],
-["消費者庁","","2026-11-20","","消費生活用製品の重大製品事故:リコール製品で火災等(リチウム電池内蔵充電器)(11月20日)","https://www.caa.go.jp/notice/entry/048230/","f","見出しから自動で分類（対象は未確認）"],
-["農林水産省","","2026-11-19","11:03","「花一輪運動」に参画する事業者の募集について","https://www.maff.go.jp/j/press/nousan/kaki/261119.html","",""],
-["環境省","","2026-11-19","","「TNFD提言に沿った自然関連情報分析ガイダンス（地域金融機関向け）」勉強会の開催について","https://www.env.go.jp/press/press_05837.html","",""],
-["環境省","","2026-11-19","","中央環境審議会大気・騒音振動部会自動車排出ガス総合対策小委員会（第４回）の開催について","https://www.env.go.jp/press/press_05848.html","",""],
-["環境省","","2026-11-19","","「第２回エコチル調査全国フォーラム」書道展、短歌展、オリジナルかるたの入賞者決定について","https://www.env.go.jp/press/press_05846.html","",""],
-["消費者庁","","2026-11-19","","消費者安全法の重大事故等に係る公表について(11月19日)","https://www.caa.go.jp/notice/entry/048210/","",""],
-["衆議院","","2026-11-19","","第222回国会 東日本大震災復興及び原子力問題調査特別委員会 第2号（令和8年11月19日（木曜日））","https://www.shugiin.go.jp/internet/itdb_kaigiroku.nsf/html/kaigiroku/035022220261119002.htm","",""],
-["衆議院","","2026-11-19","","議案本文 参法 第222回国会 6 外国人土地法の定める外国人及び外国法人の土地に関する権利の制限を実施するために講ずべき措置に関する法律案","https://www.shugiin.go.jp/internet/itdb_gian.nsf/html/gian/honbun/g22206006.htm","g","見出しから自動で分類（対象は未確認）"],
-["衆議院","","2026-11-19","","議案本文 参法 第222回国会 7 公職選挙法の一部を改正する法律案","https://www.shugiin.go.jp/internet/itdb_gian.nsf/html/gian/honbun/g22206007.htm","",""],
-["衆議院","","2026-11-19","","議案審議経過 閣法 第222回国会 11 原油等の安定的な輸送の確保のための指定水路の利用の合理化に関する法律案","https://www.shugiin.go.jp/internet/itdb_gian.nsf/html/gian/keika/1DE34F6.htm","",""],
-["衆議院","","2026-11-19","","議案審議経過 閣法 第222回国会 12 特定貨物保険契約及び特定船舶保険契約の履行の確保に関する特別措置法案","https://www.shugiin.go.jp/internet/itdb_gian.nsf/html/gian/keika/1DE350A.htm","",""],
-["衆議院","","2026-11-19","","議案審議経過 閣法 第222回国会 15 警察官職務執行法の一部を改正する法律案","https://www.shugiin.go.jp/internet/itdb_gian.nsf/html/gian/keika/1DE3626.htm","",""],
-["衆議院","","2026-11-19","","議案審議経過 条約 第222回国会 1 経済上の連携に関する日本国とバングラデシュ人民共和国との間の協定の締結について承認を求めるの件","https://www.shugiin.go.jp/internet/itdb_gian.nsf/html/gian/keika/1DE3662.htm","",""],
-["衆議院","","2026-11-19","","第222回国会 30 高齢者虐待事案における介護事業者及び関係職員の個人情報保護と記録開示・提供の在り方に関する質問主意書","https://www.shugiin.go.jp/internet/itdb_shitsumon.nsf/html/shitsumon/222030.htm","h","見出しから自動で分類（対象は未確認）"],
-["衆議院","","2026-11-19","","第222回国会 31 政府備蓄米の無償交付におけるこども食堂の対象者及び交付要件の見直しに関する質問主意書","https://www.shugiin.go.jp/internet/itdb_shitsumon.nsf/html/shitsumon/222031.htm","",""]
+["環境省","","2026-11-24","","株式会社ＪＴＢによる、あなたの「好き」が国立公園の力になる新プロジェクト「HELLO NATIONAL PARKS」の開始について","https://www.env.go.jp/press/press_05873.html","",""]
 ];
 // Rule-based kinds, in priority order. k=1 marks rule-changing releases.
 const K=[
@@ -523,7 +516,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const $=id=>document.getElementById(id);
 const orgs=[...new Set(D.map(r=>r[0]))];
 const LIFE=D.filter(r=>r.th);
-const RECENT=["2026-12-05","2026-12-06"];
+const RECENT=["2026-12-08","2026-12-14"];
 let v="A";try{v=localStorage.getItem("kw-ab")||"A"}catch(e){}
 const st={q:"",type:null,org:null,rule:false,recent:false,lt:null,lmore:false};
 const wd=["日","月","火","水","木","金","土"];
@@ -538,7 +531,7 @@ $("strip").innerHTML=[
 [LIFE.length,"くらしに関わる発表","t","life"],
 [D.filter(r=>r.kind[2]).length,"制度が動く発表","r","rule"],
 [D.filter(r=>r.kind[0]==="意見募集").length,"いま意見を出せる案","y","pc"],
-[D.filter(r=>RECENT.includes(r[2])).length,"12月5日〜6日の新着","","recent"]
+[D.filter(r=>RECENT.includes(r[2])).length,"12月8日〜14日の新着","","recent"]
 ].map(([n,l,c,g])=>`<button class="${c}" data-go="${g}"><b>${n}</b><span>${esc(l)}</span></button>`).join("");
 $("strip").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const g=b.dataset.go;
 if(g==="life"){$("kurashi").scrollIntoView({behavior:"smooth"});return}
@@ -564,7 +557,7 @@ $("lmore").addEventListener("click",e=>{if(e.target.id==="lm"){st.lmore=true;lre
 $("org").innerHTML=`<option value="">発表元：すべて（${D.length}）</option>`+orgs.map(o=>`<option value="${esc(o)}">${esc(o)}（${D.filter(r=>r[0]===o).length}）</option>`).join("");
 const render=()=>{
 $("types").innerHTML=[["すべて",null,D.length],...K.map(k=>[k[0],k[0],D.filter(r=>r.kind===k).length]).filter(x=>x[2])].map(([l,val,n])=>`<button class="chip" data-t="${esc(val??"")}" aria-pressed="${st.type===val}">${esc(l)}<small>${n}</small></button>`).join("");
-const on=[st.rule&&["制度が動くものだけ","rule"],st.recent&&["12月5日〜6日の新着だけ","recent"]].filter(Boolean);
+const on=[st.rule&&["制度が動くものだけ","rule"],st.recent&&["12月8日〜14日の新着だけ","recent"]].filter(Boolean);
 $("active").innerHTML=on.length?`絞り込み中：${on.map(([l,k])=>`<button data-x="${k}">${esc(l)} ×</button>`).join("")}`:"";
 const q=st.q.trim();
 const rs=D.filter(r=>(!st.type||r.kind[0]===st.type)&&(!st.org||r[0]===st.org)&&(!st.rule||r.kind[2])&&(!st.recent||RECENT.includes(r[2]))&&(!q||(r[4]+r[0]+r[1]).includes(q)));
