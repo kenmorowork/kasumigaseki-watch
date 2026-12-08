@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-08T16:20:50.638Z",
+ "checked": "2026-12-08T22:59:03.415Z",
  "sources": [
   {
    "id": "cao",
@@ -8,7 +8,7 @@
    "url": "https://www.cao.go.jp/rss/news.rdf",
    "ok": true,
    "found": 10,
-   "added": 3,
+   "added": 0,
    "error": ""
   },
   {
@@ -18,7 +18,7 @@
    "url": "https://www.soumu.go.jp/news.rdf",
    "ok": true,
    "found": 5,
-   "added": 3,
+   "added": 0,
    "error": ""
   },
   {
@@ -38,7 +38,7 @@
    "url": "https://www.mlit.go.jp/pressrelease.rdf",
    "ok": true,
    "found": 17,
-   "added": 12,
+   "added": 0,
    "error": ""
   },
   {
@@ -48,7 +48,7 @@
    "url": "https://www.digital.go.jp/rss/news.xml",
    "ok": true,
    "found": 9,
-   "added": 1,
+   "added": 0,
    "error": ""
   },
   {
@@ -58,7 +58,7 @@
    "url": "https://www.maff.go.jp/rss.xml",
    "ok": true,
    "found": 40,
-   "added": 4,
+   "added": 0,
    "error": ""
   },
   {
@@ -78,7 +78,7 @@
    "url": "https://public-comment.e-gov.go.jp/rss/pcm_list.xml",
    "ok": true,
    "found": 16,
-   "added": 3,
+   "added": 0,
    "error": ""
   },
   {
@@ -98,7 +98,7 @@
    "url": "https://www.env.go.jp/press/index.html",
    "ok": true,
    "found": 83,
-   "added": 9,
+   "added": 0,
    "error": "",
    "old": 28
   },
@@ -109,7 +109,7 @@
    "url": "https://www.mext.go.jp/b_menu/houdou/index.htm",
    "ok": true,
    "found": 12,
-   "added": 2,
+   "added": 0,
    "error": ""
   },
   {
@@ -119,7 +119,7 @@
    "url": "https://www.caa.go.jp/notice/release/",
    "ok": true,
    "found": 247,
-   "added": 2,
+   "added": 0,
    "error": "",
    "old": 231
   },
@@ -130,7 +130,7 @@
    "url": "https://www.shugiin.go.jp/internet/itdb_shinchaku.nsf/html/new/shinchaku_l.htm",
    "ok": true,
    "found": 6,
-   "added": 4,
+   "added": 0,
    "error": "",
    "old": 2
   },
