@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-07T23:04:03.562Z",
+ "checked": "2026-12-08T16:20:50.638Z",
  "sources": [
   {
    "id": "cao",
@@ -8,7 +8,7 @@
    "url": "https://www.cao.go.jp/rss/news.rdf",
    "ok": true,
    "found": 10,
-   "added": 2,
+   "added": 3,
    "error": ""
   },
   {
@@ -17,8 +17,8 @@
    "type": "rss",
    "url": "https://www.soumu.go.jp/news.rdf",
    "ok": true,
-   "found": 4,
-   "added": 1,
+   "found": 5,
+   "added": 3,
    "error": ""
   },
   {
@@ -37,8 +37,8 @@
    "type": "rss",
    "url": "https://www.mlit.go.jp/pressrelease.rdf",
    "ok": true,
-   "found": 19,
-   "added": 5,
+   "found": 17,
+   "added": 12,
    "error": ""
   },
   {
@@ -47,7 +47,7 @@
    "type": "rss",
    "url": "https://www.digital.go.jp/rss/news.xml",
    "ok": true,
-   "found": 14,
+   "found": 9,
    "added": 1,
    "error": ""
   },
@@ -58,9 +58,8 @@
    "url": "https://www.maff.go.jp/rss.xml",
    "ok": true,
    "found": 40,
-   "added": 2,
-   "error": "",
-   "old": 3
+   "added": 4,
+   "error": ""
   },
   {
    "id": "fsa",
@@ -69,7 +68,7 @@
    "url": "https://www.fsa.go.jp/fsaNewsListAll_rss2.xml",
    "ok": true,
    "found": 14,
-   "added": 2,
+   "added": 0,
    "error": ""
   },
   {
@@ -78,7 +77,7 @@
    "type": "rss",
    "url": "https://public-comment.e-gov.go.jp/rss/pcm_list.xml",
    "ok": true,
-   "found": 13,
+   "found": 16,
    "added": 3,
    "error": ""
   },
@@ -98,8 +97,8 @@
    "type": "page",
    "url": "https://www.env.go.jp/press/index.html",
    "ok": true,
-   "found": 74,
-   "added": 3,
+   "found": 83,
+   "added": 9,
    "error": "",
    "old": 28
   },
@@ -109,7 +108,7 @@
    "type": "page",
    "url": "https://www.mext.go.jp/b_menu/houdou/index.htm",
    "ok": true,
-   "found": 14,
+   "found": 12,
    "added": 2,
    "error": ""
   },
@@ -119,8 +118,8 @@
    "type": "page",
    "url": "https://www.caa.go.jp/notice/release/",
    "ok": true,
-   "found": 245,
-   "added": 1,
+   "found": 247,
+   "added": 2,
    "error": "",
    "old": 231
   },
@@ -130,10 +129,10 @@
    "type": "page",
    "url": "https://www.shugiin.go.jp/internet/itdb_shinchaku.nsf/html/new/shinchaku_l.htm",
    "ok": true,
-   "found": 7,
-   "added": 0,
+   "found": 6,
+   "added": 4,
    "error": "",
-   "old": 7
+   "old": 2
   },
   {
    "id": "kanpo",
