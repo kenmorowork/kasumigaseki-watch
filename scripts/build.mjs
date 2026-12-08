@@ -21,8 +21,8 @@ const keep = new Set(dates.slice(0, DAYS));
 const rows = db.releases.filter((r) => keep.has(r["掲載日"]) && r["状態"] !== "非掲載");
 const themeKey = (name) => RULES.themes.find((t) => t.name === name)?.key || "";
 
-// 1. Data rows. Extra columns 6 and 7 carry theme key and 対象 from the database.
-const D = rows.map((r) => [r["発表元"], r["部局"] || "", r["掲載日"], r["時刻"] || "", r["見出し"], r["出典URL"], themeKey(r["テーマ"]), r["対象"] || ""]);
+// 1. Data rows. Extra columns 6, 7 and 8 carry theme key, 対象 and 意見募集締切 from the database.
+const D = rows.map((r) => [r["発表元"], r["部局"] || "", r["掲載日"], r["時刻"] || "", r["見出し"], r["出典URL"], themeKey(r["テーマ"]), r["対象"] || "", r["意見募集締切"] || ""]);
 swap("D", /const D=\[\n[\s\S]*?\n\];/, `const D=[\n${D.map(js).join(",\n")}\n];`);
 
 // 2. Kinds, from config/rules.json (same rules the collector uses).

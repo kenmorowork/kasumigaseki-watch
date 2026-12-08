@@ -4,7 +4,7 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import {
   RULES, readJSON, writeJSON, p, parseFeedDate, findDates, decodeEntities, stripTags, decodeBytes, stageFor, isDropped,
-  classify, autoTheme, urlKey, EXCLUDE, jstParts,
+  classify, autoTheme, urlKey, EXCLUDE, jstParts, parseDeadline, parseOffice, egovId,
 } from "./lib.mjs";
 
 const FIX = process.argv.includes("--fixtures");
@@ -35,7 +35,9 @@ function parseRss(xml) {
     const title = stripTags(tag("title"));
     const link = (tag("link") || about || "").trim();
     const d = parseFeedDate(tag("dc:date") || tag("pubDate") || tag("date"));
-    if (title && link) items.push({ title, url: link, date: d?.date || "", time: d?.time || "" });
+    const desc = tag("description");
+    const deadline = parseDeadline(desc), office = parseOffice(desc);
+    if (title && link) items.push({ title, url: link, date: d?.date || "", time: d?.time || "", deadline, office });
   }
   return items;
 }
@@ -87,6 +89,8 @@ function subFor(src, url) {
 
 const db = readJSON("data/releases.json");
 const known = new Set(db.releases.map((r) => urlKey(r["出典URL"])));
+const byKey = new Map(db.releases.map((r) => [urlKey(r["出典URL"]), r]));
+let deadlinesFilled = 0;
 const now = new Date();
 const today = jstParts(now).date;
 const status = [];
@@ -115,18 +119,26 @@ for (const src of readJSON("config/sources.json").sources) {
       if (!st.ok) st.error = "項目が0件（ページの作りが変わったか、取得を拒否された可能性）";
       for (const it of items) {
         const key = urlKey(it.url);
-        if (known.has(key)) continue;
+        if (known.has(key)) {
+          // 既にある意見募集の締切が空なら、フィードの締切で埋める
+          const old = byKey.get(key);
+          if (old && it.deadline && !old["意見募集締切"]) { old["意見募集締切"] = it.deadline; deadlinesFilled++; }
+          if (old && it.office && !old["部局"]) old["部局"] = it.office;
+          continue;
+        }
         known.add(key);
-        const date = it.date || today;
+        let date = it.date || today, memo = it.date ? "" : "日付が取れず取得日を入れた";
+        // 一覧ページの本文にある催しの日付などを掲載日と取り違えないよう、未来の日付は取得日にする
+        if (date > today) { memo = `掲載日が未来の日付（${date}）だったため取得日を入れた`; date = today; }
         // 一覧ページが過去の発表まで載せている場合に、古い発表を新着として入れない
         if (date < cutoff) { st.old = (st.old || 0) + 1; continue; }
         const kind = classify(src.org, it.title);
         const th = autoTheme(kind.name, it.title);
         added.push({
-          "掲載日": date, "時刻": it.time, "発表元": src.org, "部局": subFor(src, it.url), "見出し": it.title,
+          "掲載日": date, "時刻": it.time, "発表元": src.org, "部局": subFor(src, it.url) || it.office || "", "見出し": it.title,
           "種類": kind.name, "制度が動く": kind.moves ? "はい" : "いいえ", "テーマ": th?.name || "",
-          "対象": th ? RULES.autoWho : "", "段階": stageFor(kind.name, it.title), "出典URL": it.url, "施行日": "", "意見募集締切": "",
-          "取得方法": src.type === "rss" ? "RSS" : "ページ読み取り", "メモ": it.date ? "" : "日付が取れず取得日を入れた",
+          "対象": th ? RULES.autoWho : "", "段階": stageFor(kind.name, it.title), "出典URL": it.url, "施行日": "", "意見募集締切": it.deadline || "",
+          "取得方法": src.type === "rss" ? "RSS" : "ページ読み取り", "メモ": memo,
           "取得日": today, "状態": "掲載中", "テーマ自動": !!th,
         });
         st.added++;
@@ -137,6 +149,26 @@ for (const src of readJSON("config/sources.json").sources) {
   }
   status.push(st);
   if (!FIX) await sleep(1500);
+}
+
+// e-Gov detail pages: fill 意見募集締切 for open consultations the feed no longer lists (at most 25 a run).
+{
+  // 意見募集は原則30日以上なので、掲載から45日以内のものを見る
+  const since = new Date(new Date(today + "T00:00:00+09:00").getTime() - 45 * 864e5).toLocaleDateString("sv-SE", { timeZone: "Asia/Tokyo" });
+  const need = [...added, ...db.releases]
+    .filter((r) => r["種類"] === "意見募集" && !r["意見募集締切"] && egovId(r["出典URL"]) && r["掲載日"] >= since)
+    .slice(0, FIX ? 0 : 25);
+  let n = 0, fail = 0;
+  for (const r of need) {
+    try {
+      const html = await get({ id: "egov-detail", url: r["出典URL"] });
+      const dl = parseDeadline(html);
+      if (dl) { r["意見募集締切"] = dl; n++; } else fail++;
+    } catch { fail++; }
+    await sleep(1500);
+  }
+  deadlinesFilled += n;
+  if (need.length) console.log(`e-Gov detail pages: deadline found ${n}/${need.length}${fail ? ` (not found ${fail})` : ""}`);
 }
 
 // IDs: KW-YYYYMMDD-NNN, numbered after the highest existing number for that day.
@@ -154,5 +186,6 @@ writeJSON("data/source-status.json", { checked: now.toISOString(), sources: stat
 writeJSON("data/last-added.json", added.map(ordered));
 
 const bad = status.filter((s) => !s.ok);
+console.log(`deadlines filled ${deadlinesFilled}`);
 console.log(`added ${added.length}; sources ok ${status.length - bad.length}/${status.length}`);
 for (const s of status) console.log(`${s.ok ? "OK " : "NG "} ${s.org.padEnd(6, "　")} found=${s.found} added=${s.added} ${s.error}`);

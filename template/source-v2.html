@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>霞が関ウォッチ｜政府発表を出典つきで</title>
+<meta name="description" content="各省庁の発表とe-Govの意見募集を毎朝自動で集め、出典つきで並べます。くらしに関わる発表、制度が動く発表、いま意見を出せる案の締切まで。">
+<meta property="og:title" content="霞が関ウォッチ｜政府発表を出典つきで"><meta property="og:description" content="決まる前に、知る。締切の前に、動く。各省庁の発表とパブリックコメントの締切を毎朝自動更新。"><meta property="og:type" content="website"><meta property="og:url" content="https://kenmorowork.github.io/kasumigaseki-watch/"><meta property="og:site_name" content="霞が関ウォッチ"><meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary"><meta name="twitter:site" content="@kasumi_watch">
+<link rel="alternate" type="application/atom+xml" title="霞が関ウォッチ 制度が動く発表" href="feed.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@700;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -125,7 +129,7 @@ footer{padding:24px 0 40px;color:var(--mute);font-size:13px;border-top:1px solid
 <div>
 <h1>霞が関ウォッチ</h1>
 <p class="bio">大きなニュースの陰に埋もれた政府発表も、中立的な立場から、見逃さず出典つきで届けます。</p>
-<p class="sns"><a href="https://x.com/kasumi_watch">X</a><a href="https://www.threads.com/@kasumi_watch">Threads</a><a href="https://www.instagram.com/kasumi_watch/">Instagram</a><a href="https://www.youtube.com/@kasumi_watch">YouTube</a><a href="koe.html">声を届ける・投票する</a></p>
+<p class="sns"><a href="https://x.com/kasumi_watch">X</a><a href="https://www.threads.com/@kasumi_watch">Threads</a><a href="https://www.instagram.com/kasumi_watch/">Instagram</a><a href="https://www.youtube.com/@kasumi_watch">YouTube</a><a href="shimekiri.html">締切カレンダー</a><a href="hajimete.html">はじめての方へ</a><a href="koe.html">声を届ける・投票する</a></p>
 </div>
 <span class="proto">試作版・非公開　12月3日に各省庁の公式サイトから取得した実データ</span>
 </div>
@@ -154,7 +158,7 @@ footer{padding:24px 0 40px;color:var(--mute);font-size:13px;border-top:1px solid
 <div class="now">
 <h3>いま意見を出せる案 <span id="nowc"></span></h3>
 <div id="nowlist"></div>
-<p class="note" style="margin-top:6px">締切は各案件のページで確認してください。意見募集は原則、案の公示から30日以上です。</p>
+<p class="note" style="margin-top:6px">締切はe-Govから自動で読み取っています。提出前に案件ページで確かめてください。意見募集は原則、案の公示から30日以上です。<a href="shimekiri.html">締切が近い順に見る →</a>　<a href="hajimete.html">意見の出し方</a></p>
 </div>
 <div class="axis" aria-hidden="true"><span>手軽・ひとりで</span><span>手間がかかる・人数が要る</span></div>
 <div class="ladder" id="ladder"></div>
@@ -373,9 +377,12 @@ const P=[
 ["選挙で選ぶ","選挙のたび","#c8361d","18歳以上の日本国籍の有権者","投票（期日前投票もできる）","選挙ごと","議員や首長そのものを選ぶ、いちばん直接の方法",[]]
 ];
 $("ladder").innerHTML=P.map(([n,e,c,who,need,when,how,ls])=>`<article class="rung"><h4 style="--c:${c}"><i>${esc(e)}</i>${esc(n)}</h4><dl><dt>だれが</dt><dd>${esc(who)}</dd><dt>必要</dt><dd>${esc(need)}</dd><dt>期限</dt><dd>${esc(when)}</dd><dt>扱い</dt><dd>${esc(how)}</dd></dl><div class="go">${ls.length?ls.map(([l,u])=>`<a href="${esc(u)}">${esc(l)} ↗</a>`).join(""):"<span>窓口：住んでいる自治体の選挙管理委員会</span>"}</div></article>`).join("");
-const PC=D.filter(r=>r.kind[0]==="意見募集");
+// r[8] = 意見募集締切 "YYYY-MM-DD HH:MM" (JST). Closed ones drop out; nearest deadline first; unknown last.
+const dlAt=v=>v?new Date(v.replace(" ","T")+":00+09:00"):null;
+const dlTxt=v=>{let t=dlAt(v),[d,h]=v.split(" ");if(h==="00:00"){t=new Date(t-864e5);d=t.toLocaleDateString("sv-SE",{timeZone:"Asia/Tokyo"});h="24:00"}const left=Math.ceil((dlAt(v)-Date.now())/864e5);return `<b style="color:${left<=7?"var(--red)":"inherit"}">締切 ${dshort(d)} ${h}・あと${left}日</b>・`};
+const PC=D.filter(r=>r.kind[0]==="意見募集"&&!(r[8]&&dlAt(r[8])<=Date.now())).sort((a,b)=>(a[8]||"9").localeCompare(b[8]||"9"));
 $("nowc").textContent=`${PC.length}件`;
-$("nowlist").innerHTML=PC.map(r=>`<div class="nr"><div>${esc(r[4])}<small>${dshort(r[2])}掲載・${esc(r[1]||"e-Gov")}${r.th?"・"+esc(r.th[1]):""}</small></div><a class="act" href="${esc(r[5])}">意見を出す ↗</a></div>`).join("");
+$("nowlist").innerHTML=PC.map(r=>`<div class="nr"><div>${esc(r[4])}<small>${r[8]?dlTxt(r[8]):""}${dshort(r[2])}掲載・${esc(r[1]||"e-Gov")}${r.th?"・"+esc(r.th[1]):""}</small></div><a class="act" href="${esc(r[5])}">意見を出す ↗</a></div>`).join("");
 lrender();render();
 }
 </script>

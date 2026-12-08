@@ -1,4 +1,4 @@
-import { readJSON } from "../scripts/lib.mjs";
+import { readJSON, parseDeadline } from "../scripts/lib.mjs";
 import assert from "node:assert/strict";
 const added = readJSON("data/last-added.json");
 const by = (u) => added.find((r) => r["出典URL"].includes(u));
@@ -20,3 +20,14 @@ t("IDs continue per day", () => {
 });
 t("官報 links parsed", () => { const k = readJSON("data/kanpo.json"); assert.ok(k["20261204"]["本紙"].endsWith("20261204h018420000f.html")); assert.ok(k["20261204"]["号外"]); });
 t("unreachable sources reported, not fatal", () => { const s = readJSON("data/source-status.json").sources; assert.equal(s.find((x) => x.id === "mofa").ok, false); });
+t("e-Gov deadline from RSS description", () => assert.equal(by("id=999999999")["意見募集締切"], "2027-01-05 23:59"));
+t("future 掲載日 becomes today, with a note", () => { const r = by("id=999999998"); const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Tokyo" }); assert.equal(r["掲載日"], today); assert.match(r["メモ"], /未来/); });
+t("known row gets its empty deadline filled", () => { const r = readJSON("data/releases.json").releases.find((x) => x["出典URL"].includes("id=495260283")); assert.equal(r["意見募集締切"], "2027-01-01 23:59"); });
+t("deadline parser reads the detail page form", () => { assert.equal(parseDeadline("<th>受付締切日時</th><td>2027年1月4日0時0分</td>"), "2027-01-04 00:00"); });
+t("e-Gov office from 問合せ先", () => assert.equal(by("id=999999999")["部局"], "出入国在留管理庁"));
+import { readFileSync, existsSync } from "node:fs";
+t("締切カレンダー lists the fixture consultation with its deadline", () => { const h = readFileSync("docs/shimekiri.html", "utf8"); assert.match(h, /外国人の在留管理に関する省令案/); assert.match(h, /1月5日（火）23:59締切/); assert.match(h, /pc\/999999999\.html/); });
+t("share page has link-card tags", () => { const h = readFileSync("docs/pc/999999999.html", "utf8"); assert.match(h, /og:title" content="[^"]*1月5日締切/); assert.match(h, /twitter:card/); assert.match(h, /出入国在留管理庁/); });
+t("00:00 deadline shown as the day before 24:00", () => { assert.match(readFileSync("docs/shimekiri.html", "utf8"), /1月3日（日）24:00締切/); });
+t("feed and はじめて exist", () => { assert.ok(existsSync("docs/feed.xml")); assert.match(readFileSync("docs/feed.xml", "utf8"), /<entry>/); assert.ok(existsSync("docs/hajimete.html")); });
+t("front page carries deadlines in D", () => assert.match(readFileSync("docs/index.html", "utf8"), /"2027-01-12 23:59"\]/));

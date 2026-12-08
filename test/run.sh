@@ -8,5 +8,6 @@ mkdir -p "$tmp/docs"
 cd "$tmp"
 node scripts/collect.mjs --fixtures
 node scripts/build.mjs
+node scripts/pages.mjs
 node test/check.mjs
 echo "scratch: $tmp"

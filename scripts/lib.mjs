@@ -84,3 +84,20 @@ export function isDropped(src, url, title) {
   const d = src.drop; if (!d) return false;
   return (d.url && new RegExp(d.url).test(url)) || (d.title && new RegExp(d.title).test(title));
 }
+
+// e-Gov deadline, from the RSS description ("受付締切日時：2027/01/12 23:59")
+// or from the detail page ("受付締切日時 2027年1月12日23時59分"). Returns "YYYY-MM-DD HH:MM" or "".
+export function parseDeadline(text) {
+  const t = stripTags(text || "");
+  const pad = (n) => String(n).padStart(2, "0");
+  let m = t.match(/受付締切日時\s*[：:]?\s*(\d{4})\/(\d{1,2})\/(\d{1,2})\s*(\d{1,2}):(\d{2})/);
+  if (!m) m = t.match(/受付締切日時\s*[：:]?\s*(\d{4})年\s*(\d{1,2})月\s*(\d{1,2})日\s*(\d{1,2})時\s*(\d{1,2})分/);
+  return m ? `${m[1]}-${pad(m[2])}-${pad(m[3])} ${pad(m[4])}:${pad(m[5])}` : "";
+}
+export const egovId = (url) => (String(url).match(/public-comment\.e-gov\.go\.jp\/.*[?&]id=(\d+)/) || [])[1] || "";
+// e-Gov RSS description "問合せ先：消費者庁食品表示課 …" -> "消費者庁"
+export function parseOffice(text) {
+  const t = stripTags(text || "");
+  const m = t.match(/問合せ先\s*[：:]\s*(.+?(?:委員会|省|庁|府|院))/);
+  return m ? m[1].trim() : "";
+}

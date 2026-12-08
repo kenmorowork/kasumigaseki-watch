@@ -35,7 +35,7 @@ jobs:
       - name: Collect from official sources
         run: node scripts/collect.mjs
       - name: Build page
-        run: node scripts/build.mjs
+        run: node scripts/build.mjs && node scripts/pages.mjs
       - name: Write new rows to the database sheet
         env:
           SHEET_WEBAPP_URL: ${{ secrets.SHEET_WEBAPP_URL }}
