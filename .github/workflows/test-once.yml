@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       only:
-        description: "both / threads / ig"
+        description: "both / threads / ig / check (Threads key check, posts nothing)"
         type: choice
-        options: [both, threads, ig]
+        options: [both, threads, ig, check]
         default: both
 
 permissions:
@@ -27,7 +27,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Check the Threads key only (posts nothing)
+        if: inputs.only == 'check'
+        env:
+          THREADS_USER_ID: ${{ secrets.THREADS_USER_ID }}
+          THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
+        run: node scripts/threads-key-check.mjs
       - name: Post the approved image post once
+        if: inputs.only != 'check'
         id: post
         env:
           TEST_ONLY: ${{ inputs.only }}
