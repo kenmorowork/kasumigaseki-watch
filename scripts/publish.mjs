@@ -41,7 +41,7 @@ export function pickForThreads(d, { log = [], quiet = [], today, max = 3, chain 
 }
 
 // One part: create a container, wait, publish. A reply part passes reply_to_id (Meta: "create replies").
-async function postOne(text, replyTo) {
+export async function postOne(text, replyTo) {
   const { THREADS_USER_ID: uid, THREADS_TOKEN: tok } = process.env;
   const base = `https://graph.threads.net/v1.0/${uid}`;
   const body = new URLSearchParams({ media_type: "TEXT", text, access_token: tok });
