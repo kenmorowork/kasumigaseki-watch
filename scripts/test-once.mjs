@@ -12,7 +12,15 @@ const cfg = JSON.parse(readFileSync(p("config/test-once.json"), "utf8"));
 const logFile = p("data/publish-log.jsonl");
 const log = existsSync(logFile) ? readFileSync(logFile, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)) : [];
 const done = (platform) => log.some((l) => l.platform === platform && l.key === `test-${cfg.id}` && /^posted/.test(l.result || ""));
-const write = (o) => appendFileSync(logFile, JSON.stringify({ at: new Date().toISOString(), id: cfg.id, key: `test-${cfg.id}`, ...o }) + "\n");
+const write = (o) => {
+  appendFileSync(logFile, JSON.stringify({ at: new Date().toISOString(), id: cfg.id, key: `test-${cfg.id}`, ...o }) + "\n");
+  // Also log under the key the automatic publishers use (publish.mjs: egovId, ig-publish.mjs: ig-egovId),
+  // so the 4 Threads slots and ig-daily don't post the same item again.
+  if (cfg.egovId && /^posted/.test(o.result || "")) {
+    const k = o.platform === "ig" ? `ig-${cfg.egovId}` : cfg.egovId;
+    appendFileSync(logFile, JSON.stringify({ at: new Date().toISOString(), id: cfg.id, key: k, ...o, result: `${o.result} (via test-once)` }) + "\n");
+  }
+};
 const only = (process.env.TEST_ONLY || "both").toLowerCase();
 let failed = 0;
 
