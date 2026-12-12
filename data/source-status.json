@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-12T16:47:46.430Z",
+ "checked": "2026-12-12T23:02:09.788Z",
  "sources": [
   {
    "id": "cao",
@@ -58,7 +58,7 @@
    "url": "https://www.maff.go.jp/rss.xml",
    "ok": true,
    "found": 40,
-   "added": 0,
+   "added": 1,
    "error": ""
   },
   {
