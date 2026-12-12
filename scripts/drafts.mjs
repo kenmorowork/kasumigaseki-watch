@@ -5,7 +5,7 @@
 //   node scripts/drafts.mjs [--date YYYY-MM-DD]
 import { existsSync, mkdirSync } from "node:fs";
 import { readJSON, writeJSON, p, jstParts, egovId } from "./lib.mjs";
-import { xLength, shortTitle, md, daysBetween, X_MAX } from "./post-rules.mjs";
+import { xLength, shortTitle, md, daysBetween, X_MAX, THREADS_MAX, threadsLength } from "./post-rules.mjs";
 
 const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
 const today = arg("--date") || jstParts(new Date()).date;
@@ -39,10 +39,18 @@ function pcPost(x, type, n) {
   let body = make(t);
   while (xLength(`${body}\n${actionShort}\n${x.r["出典URL"]}`) > X_MAX && t.length > 12) { t = t.slice(0, -2); body = make(t + "…"); }
   if (t !== shortTitle(x.r["見出し"])) body = make(t + "…");
+  // Threads gets the full title and the how-to, fitted to its own 500 (tier a).
+  const [, hhmm] = x.r["意見募集締切"].split(" ");
+  const until = `${x.dl.slice(0, 4)}年${when}${hhmm === "00:00" || hhmm === "23:59" ? "中（23:59まで）" : ` ${hhmm}まで`}`;
+  let ft = shortTitle(x.r["見出し"]);
+  const makeT = (tt) => `【${org}】${lead}「${tt}」について、国が意見を募集しています。\n\n・締切：${until}\n・出せる人：誰でも（名前は書かなくても出せます）\n・出し方：下のe-Govのページで内容を読み、入力フォームから送れます`;
+  const tail = `\n\n${actionShort}\n${x.r["出典URL"]}\n#パブリックコメント`;
+  let threadsBody = makeT(ft);
+  while (threadsLength(threadsBody + tail) > THREADS_MAX && ft.length > 12) { ft = ft.slice(0, -2); threadsBody = makeT(ft + "…"); }
   return {
     id: `${today}-auto-${n}`, type, org, topic: x.r["テーマ"] || "意見募集",
     title: shortTitle(x.r["見出し"]), deadline: x.dl, egovId: x.id,
-    body, action, actionShort, link: x.r["出典URL"],
+    body, threadsBody, action, actionShort, link: x.r["出典URL"],
     platforms: type === "T1" ? ["x", "threads"] : ["x", "threads", "ig"],
     threadsTag: "パブリックコメント",
     ...(type === "T1" ? {} : { card: { kind: type === "R3" ? "I1" : type, org, title: shortTitle(x.r["見出し"]), deadline: `${x.dl.slice(0, 4)}年${md(x.dl)}`, q: [`意見は${when}まで、`, "e-Govから誰でも出せます"], src: `出所：e-Govパブリック・コメント（${x.r["掲載日"].replace(/-/g, "/")}）` } }),
@@ -50,6 +58,7 @@ function pcPost(x, type, n) {
   };
 }
 
+const cut = (s, n) => ([...s].length > n ? [...s].slice(0, n - 1).join("") + "…" : s);
 const posts = [];
 let n = 1;
 // R3: consultations drafted before whose deadline is 3 days away.
@@ -66,8 +75,12 @@ if (wd === 0) {
   const week = open.filter((x) => x.left >= 1 && x.left <= 8);
   if (week.length) {
     const lines = week.slice(0, 5).map((x) => `・${md(x.dl)} ${office(x.r) || "所管省庁"}`);
+    // Threads: a chain (tier b). Part 1 is the list, then one part per consultation with its own link.
+    const more = week.length > 5 ? `\nほか${week.length - 5}件は一覧で見られます：https://public-comment.e-gov.go.jp/pcm/list` : "";
+    const thread = [`【今週の締切】国が意見を募集している案のうち、来週締切は${week.length}件です。\n${lines.join("\n")}\n\nそれぞれの中身と出し先を、この下に続けます。`,
+      ...week.slice(0, 5).map((x, i) => `${i + 1}. ${md(x.dl)}締切｜${office(x.r) || "e-Gov掲載"}\n「${cut(shortTitle(x.r["見出し"]), 60)}」\n誰でも、e-Govのこのページから意見を出せます。\n${x.r["出典URL"]}` + (i === Math.min(week.length, 5) - 1 ? more : ""))];
     posts.push({ id: `${today}-auto-${n++}`, type: "I4", org: "e-Gov", topic: "意見募集", title: "来週締切の意見募集",
-      body: `【今週の締切】国が意見を募集している案のうち、来週締切は${week.length}件です。\n${lines.join("\n")}`,
+      body: `【今週の締切】国が意見を募集している案のうち、来週締切は${week.length}件です。\n${lines.join("\n")}`, thread, threadsTag: "パブリックコメント",
       action: "やること：一覧から、ここで意見を出せます", actionShort: "やること：一覧から、e-Govで意見を出せます",
       link: "https://public-comment.e-gov.go.jp/pcm/list", platforms: ["x", "threads", "ig"], origin: "backup-auto", status: "needs_qa" });
   }

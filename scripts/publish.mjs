@@ -13,23 +13,26 @@
 import { existsSync, readFileSync, appendFileSync } from "node:fs";
 import { p, jstParts } from "./lib.mjs";
 import { checkPost } from "./qa.mjs";
+import { THREADS_MAX, threadsLength, threadsParts, xPostText } from "./post-rules.mjs";
 
-export const THREADS_MAX = 500;
-export const threadsText = (x) =>
-  `${x.body}\n\n${x.actionShort || x.action}\n${x.link}` + (x.threadsTag ? `\n#${x.threadsTag}` : "");
-export const threadsLength = (s) => [...s].length;
+export { THREADS_MAX, threadsLength };
+export const threadsText = (x) => threadsParts(x)[0];
 const key = (x) => (x.type === "R3" ? `${x.egovId || x.id}-R3` : x.egovId || x.id);
 
-export function pickForThreads(d, { log = [], quiet = [], today, max = 3 }) {
+// A chain (連投) needs the threads_manage_replies permission on Ken's Meta app. Until he adds it and sets the
+// repository variable THREADS_CHAIN=true, chain drafts are held rather than posted as a cut-off first part.
+export function pickForThreads(d, { log = [], quiet = [], today, max = 3, chain = false }) {
   if (quiet.includes(today)) return { picked: [], held: [{ id: "*", why: `${today} は投稿しない日（config/quiet-days.json）` }] };
   const done = new Set(log.filter((l) => l.platform === "threads" && /^posted/.test(l.result || "")).map((l) => l.key));
   const picked = [], held = [];
   for (const x of d.posts || []) {
     if (!(x.platforms || []).includes("threads")) continue;
     const qa = checkPost(x, { sitePublic: !!d.sitePublic, day: d.updated || today });
-    const len = threadsLength(threadsText(x));
+    const parts = threadsParts(x);
+    const len = Math.max(...parts.map(threadsLength));
     if (!qa.ok) { held.push({ id: x.id, why: qa.errors.join(" / ") }); continue; }
     if (len > THREADS_MAX) { held.push({ id: x.id, why: `Threadsの文字数オーバー（${len}/${THREADS_MAX}）` }); continue; }
+    if (parts.length > 1 && !chain) { held.push({ id: x.id, why: "連投はまだ投稿しない（Metaアプリに threads_manage_replies を足し、THREADS_CHAIN=true にしてから）" }); continue; }
     if (done.has(key(x))) { held.push({ id: x.id, why: "同じ案はThreadsに投稿済み" }); continue; }
     if (picked.length >= max) { held.push({ id: x.id, why: `1日の上限${max}本に達した` }); continue; }
     picked.push(x); done.add(key(x));
@@ -37,16 +40,29 @@ export function pickForThreads(d, { log = [], quiet = [], today, max = 3 }) {
   return { picked, held };
 }
 
-async function postThreads(x) {
+// One part: create a container, wait, publish. A reply part passes reply_to_id (Meta: "create replies").
+async function postOne(text, replyTo) {
   const { THREADS_USER_ID: uid, THREADS_TOKEN: tok } = process.env;
   const base = `https://graph.threads.net/v1.0/${uid}`;
-  const c = await (await fetch(`${base}/threads`, { method: "POST", body: new URLSearchParams({ media_type: "TEXT", text: threadsText(x), access_token: tok }) })).json();
-  if (!c.id) return `error: ${JSON.stringify(c.error?.message || c).slice(0, 200)}`;
+  const body = new URLSearchParams({ media_type: "TEXT", text, access_token: tok });
+  if (replyTo) body.set("reply_to_id", replyTo);
+  const c = await (await fetch(`${base}/threads`, { method: "POST", body })).json();
+  if (!c.id) return { err: JSON.stringify(c.error?.message || c).slice(0, 200) };
   await new Promise((r) => setTimeout(r, Number(process.env.THREADS_WAIT_MS ?? 30000)));
   const r = await (await fetch(`${base}/threads_publish`, { method: "POST", body: new URLSearchParams({ creation_id: c.id, access_token: tok }) })).json();
-  return r.id ? `posted ${r.id}` : `error: ${JSON.stringify(r.error?.message || r).slice(0, 200)}`;
+  return r.id ? { id: r.id } : { err: JSON.stringify(r.error?.message || r).slice(0, 200) };
 }
-const xIntent = (x) => `https://x.com/intent/post?text=${encodeURIComponent(`${x.body}\n${x.actionShort || x.action}`)}&url=${encodeURIComponent(x.link)}`;
+// A chain posts each part as a reply to the part before, so it reads top to bottom.
+async function postThreads(x) {
+  const ids = [];
+  for (const part of threadsParts(x)) {
+    const r = await postOne(part, ids[ids.length - 1]);
+    if (r.err) return ids.length ? `error after ${ids.length} parts (${ids.join(",")}): ${r.err}` : `error: ${r.err}`;
+    ids.push(r.id);
+  }
+  return `posted ${ids.join(",")}`;
+}
+const xIntent = (x) => `https://x.com/intent/post?text=${encodeURIComponent(xPostText(x))}&url=${encodeURIComponent(x.link)}`;
 
 async function main() {
   const today = jstParts(new Date()).date;
@@ -60,7 +76,7 @@ async function main() {
   const logFile = p("data/publish-log.jsonl");
   const log = existsSync(logFile) ? readFileSync(logFile, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)) : [];
   const quiet = existsSync(p("config/quiet-days.json")) ? JSON.parse(readFileSync(p("config/quiet-days.json"), "utf8")).days || [] : [];
-  const { picked, held } = pickForThreads(d, { log, quiet, today, max: Number(process.env.THREADS_MAX_PER_DAY || 3) });
+  const { picked, held } = pickForThreads(d, { log, quiet, today, max: Number(process.env.THREADS_MAX_PER_DAY || 3), chain: process.env.THREADS_CHAIN === "true" });
   for (const h of held) console.log(`HOLD ${h.id}: ${h.why}`);
   let failed = 0;
   for (const x of picked) {

@@ -4,7 +4,7 @@
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { readJSON, writeJSON, p, jstParts, egovId } from "./lib.mjs";
-import { xLength, X_MAX, OFFICIAL, BANNED, COMPLIANCE, daysBetween } from "./post-rules.mjs";
+import { xLength, X_MAX, OFFICIAL, BANNED, COMPLIANCE, daysBetween, THREADS_MAX, CHAIN_MAX, threadsLength, threadsParts, xPostText } from "./post-rules.mjs";
 
 const today = jstParts(new Date()).date;
 const files = process.argv.slice(2).filter((a) => !a.startsWith("--"));
@@ -17,22 +17,32 @@ const MIN_LEFT = { I1: 4, T1: 4, R3: 3 };
 
 export function checkPost(x, { sitePublic = false, day = today } = {}) {
   const errors = [], warns = [];
-  const text = `${x.body || ""}\n${x.actionShort || x.action || ""}\n${x.link || ""}`;
+  const text = `${x.xText || x.body || ""}\n${x.xText ? "" : x.actionShort || x.action || ""}\n${x.link || ""}`;
   if (!x.body) errors.push("本文がない");
   if (x.body && !/^【/.test(x.body)) warns.push("本文が【発表元】で始まっていない");
   if (/^【(所管省庁|)】/.test(x.body || "")) errors.push("発表元がわからない");
   if (!/^やること：/.test(x.action || x.actionShort || "") && !String(x.type).startsWith("R")) errors.push("「やること：」がない");
   if (!x.link) errors.push("リンクがない");
   else { let h = ""; try { h = new URL(x.link).hostname; } catch { errors.push("リンクが壊れている"); } if (h && !OFFICIAL.test(h)) errors.push(`公式でないリンク（${h}）`); }
-  const len = xLength(text);
+  const len = xLength(`${xPostText(x)}\n${x.link || ""}`);
   if (len > X_MAX) errors.push(`Xの文字数オーバー（${len}/${X_MAX}）`);
-  for (const b of BANNED) { const m = text.match(b.re); if (m) errors.push(`${b.why}：「${m[0]}」`); }
+  // Threads: the single post or every part of a chain must fit 500 and pass the same rules.
+  const parts = x.body || x.thread ? threadsParts(x) : [];
+  parts.forEach((t, i) => { const n = threadsLength(t); if (n > THREADS_MAX) errors.push(`Threadsの文字数オーバー（${parts.length > 1 ? `${i + 1}つ目 ` : ""}${n}/${THREADS_MAX}）`); });
+  if (parts.length > CHAIN_MAX) errors.push(`連投が長すぎる（${parts.length}/${CHAIN_MAX}）`);
+  if (Array.isArray(x.thread)) {
+    const links = x.thread.join("\n").match(/https?:\/\/\S+/g) || [];
+    if (!links.length) errors.push("連投に公式リンクがない");
+    for (const u of links) { let h = ""; try { h = new URL(u).hostname; } catch {} if (!OFFICIAL.test(h)) errors.push(`連投に公式でないリンク（${h || u}）`); }
+  }
+  const allText = [text, x.xText || "", x.threadsBody || "", ...(x.thread || [])].join("\n");
+  for (const b of BANNED) { const m = allText.match(b.re); if (m) errors.push(`${b.why}：「${m[0]}」`); }
   // Card text and the Threads hashtag are checked too, since they go out with the post.
-  const all = [text, x.title || "", x.threadsTag || "", ...(x.card ? Object.values(x.card).flat(2).filter((v) => typeof v === "string") : [])].join("\n");
+  const all = [allText, x.title || "", x.threadsTag || "", ...(x.card ? Object.values(x.card).flat(2).filter((v) => typeof v === "string") : [])].join("\n");
   for (const c of COMPLIANCE) { const m = all.match(c.re); if (m) errors.push(`${c.why}：「${m[0]}」（コンプライアンスガイド${c.ref}）`); }
-  if ((text.match(/#/g) || []).length > 1) warns.push("ハッシュタグが2つ以上（ガイド2：機械的な繰り返しを避ける）");
+  if ((allText.match(/#/g) || []).length > 1) warns.push("ハッシュタグが2つ以上（ガイド2：機械的な繰り返しを避ける）");
   if (x.image && !x.card) warns.push("カード以外の画像：出所とAI生成の明示を確認（ガイド1-3・2）");
-  if (!sitePublic && /kenmorowork\.github\.io/.test(text)) errors.push("非公開サイトへのリンク");
+  if (!sitePublic && /kenmorowork\.github\.io/.test(allText)) errors.push("非公開サイトへのリンク");
   if (x.deadline) {
     const left = daysBetween(day, x.deadline);
     if (left < (MIN_LEFT[x.type] ?? 1)) errors.push(`締切まで${left}日（${x.type}は${MIN_LEFT[x.type] ?? 1}日以上）`);

@@ -43,6 +43,7 @@ jobs:
         id: pub
         env:
           AUTOPUBLISH: ${{ vars.AUTOPUBLISH }}
+          THREADS_CHAIN: ${{ vars.THREADS_CHAIN }}
           THREADS_USER_ID: ${{ secrets.THREADS_USER_ID }}
           THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
         run: node scripts/threads-token.mjs && node scripts/publish.mjs --live

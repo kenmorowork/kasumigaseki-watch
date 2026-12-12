@@ -41,3 +41,21 @@ export const COMPLIANCE = [
   { ref: "2", why: "煽り・断定の言葉", re: /衝撃|ヤバ|やば|炎上|激怒|許せない|ふざけるな|暴露|闇が|緊急拡散|拡散希望|拡散して|絶対に/ },
   { ref: "2", why: "国籍・属性をひとまとめにした言い方", re: /(中国|韓国|朝鮮|在日|外国)人(は|って|ども|め)/ },
 ];
+
+// Content tiers (Ken, 2026-12-12: "x/thread用に文字数を合わせる / スレッドの連投 / 詳しくnote/substack").
+// (a) one post per platform, each fitted to its own limit:
+//     xText       text for X without the link (the link goes in the intent's url), weighted ≤ 280 with the link.
+//     threadsBody fuller body for Threads; action, link and tag are added after it, ≤ 500 characters.
+//     Both are optional: without them, X and Threads use body + actionShort.
+// (b) a Threads chain (連投) for explainers: thread = ["part 1", "part 2", …], each part ≤ 500 and posted as a
+//     reply to the part before. Part 1 is the root and carries the tag. The official link must be in some part.
+// (c) long articles for note / Substack are prepared as Google Docs by hand; nothing here posts them.
+export const THREADS_MAX = 500;
+export const CHAIN_MAX = 10;
+export const threadsLength = (s) => [...s].length;
+export const xPostText = (x) => x.xText || `${x.body}\n${x.actionShort || x.action}`;
+export function threadsParts(x) {
+  const tag = x.threadsTag ? `\n#${x.threadsTag}` : "";
+  if (Array.isArray(x.thread) && x.thread.length) return x.thread.map((t, i) => (i === 0 ? t + tag : t));
+  return [`${x.threadsBody || x.body}\n\n${x.actionShort || x.action}\n${x.link}` + tag];
+}
