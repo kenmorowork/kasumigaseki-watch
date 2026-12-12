@@ -25,3 +25,19 @@ export const BANNED = [
   { re: /おすすめ|オススメ|すべきです|しましょう|投票しよう|応援|支持します|賛成しよう|反対しよう/, why: "推奨・呼びかけの言葉" },
   { re: /自民党|自由民主党|立憲民主|公明党|日本維新|維新の会|共産党|国民民主|れいわ|参政党|社民党|日本保守党/, why: "政党名" },
 ];
+
+// From Ken's SNS運用コンプライアンス・リスク管理ガイド (Drive, JP Politics folder, added 2026-12-12).
+// Each rule names the guide section it comes from. Any hit holds the post: it is not auto-posted and
+// shows as an error in the daily check, so a person decides. Section B of the guide is the human checklist.
+export const COMPLIANCE_GUIDE = "https://docs.google.com/document/d/1xEhVJ0pLpBYin0ILlcG87Pbb_7jCUkAjjs4m7xF__Zk/edit";
+export const COMPLIANCE = [
+  { ref: "1-1", why: "侮辱・人格攻撃の言葉", re: /バカ|馬鹿|アホ|犯罪者|売国奴|無能|嘘つき|うそつき|クズ|税金泥棒|反日|国賊|非国民/ },
+  { ref: "1-1", why: "個人情報らしき文字列（電話番号・メール）", re: /0\d{1,4}-\d{1,4}-\d{3,4}|[\w.+-]+@[\w-]+\.[\w.]+/ },
+  { ref: "1-1・3", why: "企業名が入っている（名誉と本業の利益相反を人が確認）", re: /株式会社|有限会社|（株）|\(株\)|㈱|ホールディングス|証券コード/ },
+  { ref: "1-2", why: "選挙運動にあたる言葉", re: /に投票|投票して|投票を|当選させ|落選させ|一票を|入れよう|入れてください/ },
+  { ref: "1-4", why: "投資の売買をすすめる言葉", re: /買い時|売り時|買い推奨|売り推奨|今が買い|爆上げ|仕込み|目標株価/ },
+  { ref: "1-4", why: "効能・効果をうたう言葉", re: /効く|治る|治せる|痩せる|やせる|効果抜群|予防できる/ },
+  { ref: "1-4", why: "広告・案件の表示（このアカウントでは扱わない）", re: /#PR|【PR】|［PR］|アフィリエイト|プロモーション|案件/ },
+  { ref: "2", why: "煽り・断定の言葉", re: /衝撃|ヤバ|やば|炎上|激怒|許せない|ふざけるな|暴露|闇が|緊急拡散|拡散希望|拡散して|絶対に/ },
+  { ref: "2", why: "国籍・属性をひとまとめにした言い方", re: /(中国|韓国|朝鮮|在日|外国)人(は|って|ども|め)/ },
+];

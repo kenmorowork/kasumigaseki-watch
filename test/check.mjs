@@ -58,3 +58,10 @@ import { pickForThreads, threadsText } from "../scripts/publish.mjs";
   t("short title drops wrapping quotes", () => assert.equal(shortTitle("「〇〇政令案」"), "〇〇政令案"));
   t("backup drafts all fit Threads", () => { const dd = readJSON("data/drafts/2026-12-20.json"); assert.equal(pickForThreads(dd, { today: "2026-12-20", max: 9 }).held.length, 0); });
 }
+
+t("compliance: insult is held", () => { const r = checkPost({ ...good, body: "【農林水産省】無能な制度。" }, { day: "2026-12-20" }); assert.equal(r.ok, false); assert.match(r.errors.join(), /ガイド1-1/); });
+t("compliance: company name is held for a person", () => assert.equal(checkPost({ ...good, body: "【消費者庁】株式会社テストのリコール。" }, { day: "2026-12-20" }).ok, false));
+t("compliance: vote call and stock tip are held", () => { assert.equal(checkPost({ ...good, body: "【総務省】〇〇に投票。" }, { day: "2026-12-20" }).ok, false); assert.equal(checkPost({ ...good, body: "【金融庁】今が買い時。" }, { day: "2026-12-20" }).ok, false); });
+t("compliance: card text is checked too", () => assert.equal(checkPost({ ...good, card: { src: "出所：e-Gov", sub: "衝撃の改正" } }, { day: "2026-12-20" }).ok, false));
+t("compliance: phone number is held", () => assert.equal(checkPost({ ...good, body: "【内閣府】問い合わせ 03-1234-5678。" }, { day: "2026-12-20" }).ok, false));
+t("compliance: today's backup drafts still pass", () => { const d = readJSON("data/drafts/2026-12-12.json"); for (const x of d.posts) { const r = checkPost(x, { day: "2026-12-12" }); assert.ok(!r.errors.some((e) => /ガイド/.test(e)), x.id + " " + r.errors.join()); } });

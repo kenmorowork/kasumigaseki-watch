@@ -4,7 +4,7 @@
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { readJSON, writeJSON, p, jstParts, egovId } from "./lib.mjs";
-import { xLength, X_MAX, OFFICIAL, BANNED, daysBetween } from "./post-rules.mjs";
+import { xLength, X_MAX, OFFICIAL, BANNED, COMPLIANCE, daysBetween } from "./post-rules.mjs";
 
 const today = jstParts(new Date()).date;
 const files = process.argv.slice(2).filter((a) => !a.startsWith("--"));
@@ -27,6 +27,11 @@ export function checkPost(x, { sitePublic = false, day = today } = {}) {
   const len = xLength(text);
   if (len > X_MAX) errors.push(`Xの文字数オーバー（${len}/${X_MAX}）`);
   for (const b of BANNED) { const m = text.match(b.re); if (m) errors.push(`${b.why}：「${m[0]}」`); }
+  // Card text and the Threads hashtag are checked too, since they go out with the post.
+  const all = [text, x.title || "", x.threadsTag || "", ...(x.card ? Object.values(x.card).flat(2).filter((v) => typeof v === "string") : [])].join("\n");
+  for (const c of COMPLIANCE) { const m = all.match(c.re); if (m) errors.push(`${c.why}：「${m[0]}」（コンプライアンスガイド${c.ref}）`); }
+  if ((text.match(/#/g) || []).length > 1) warns.push("ハッシュタグが2つ以上（ガイド2：機械的な繰り返しを避ける）");
+  if (x.image && !x.card) warns.push("カード以外の画像：出所とAI生成の明示を確認（ガイド1-3・2）");
   if (!sitePublic && /kenmorowork\.github\.io/.test(text)) errors.push("非公開サイトへのリンク");
   if (x.deadline) {
     const left = daysBetween(day, x.deadline);

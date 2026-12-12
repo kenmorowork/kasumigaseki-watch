@@ -21,6 +21,13 @@
   3. シークレット `THREADS_TOKEN`（threads_basic と threads_content_publish の長期トークン）
   どれもKenが GitHub の Settings → Secrets and variables → Actions で入れる。止めたいときは `AUTOPUBLISH` を `false` にするだけ。
 
+## コンプライアンス（2026-12-12 追加）
+Kenさんの「SNS運用コンプライアンス・リスク管理ガイド」（Drive の JP Politics フォルダ）を毎朝の下書きチェック（scripts/qa.mjs）に入れた。
+機械で見られるものは `scripts/post-rules.mjs` の COMPLIANCE にあり、どれかに当たった投稿は自動投稿されず、人が見る：
+侮辱・人格攻撃（1-1）、電話番号・メール（1-1）、企業名（1-1・3）、選挙運動の言葉（1-2）、投資の売買をすすめる言葉（1-4）、効能をうたう言葉（1-4）、広告・案件（1-4）、煽り・断定（2）、国籍・属性のひとまとめ（2）。
+カードの文字とハッシュタグもチェックする。投票日は config/quiet-days.json に入れれば投稿しない。
+機械で見られないもの（一次情報の確認、引用の範囲、写り込み、本業の守秘義務）はガイドの「B. 投稿前セルフチェックリスト」で人が確認する。
+
 ## 公開について
 公開（GitHub Pages）は、リポジトリ変数 `PUBLISH` を `true` にしたときだけ動く。それまではどこにも公開されない。
 
