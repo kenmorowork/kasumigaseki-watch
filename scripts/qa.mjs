@@ -4,7 +4,7 @@
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { readJSON, writeJSON, p, jstParts, egovId } from "./lib.mjs";
-import { xLength, X_MAX, OFFICIAL, BANNED, COMPLIANCE, daysBetween, THREADS_MAX, CHAIN_MAX, threadsLength, threadsParts, xPostText } from "./post-rules.mjs";
+import { xLength, X_MAX, OFFICIAL, BANNED, COMPLIANCE, findHit, daysBetween, THREADS_MAX, CHAIN_MAX, threadsLength, threadsParts, xPostText } from "./post-rules.mjs";
 
 const today = jstParts(new Date()).date;
 const files = process.argv.slice(2).filter((a) => !a.startsWith("--"));
@@ -36,11 +36,11 @@ export function checkPost(x, { sitePublic = false, day = today } = {}) {
     for (const u of links) { let h = ""; try { h = new URL(u).hostname; } catch {} if (!OFFICIAL.test(h)) errors.push(`連投に公式でないリンク（${h || u}）`); }
   }
   const allText = [text, x.xText || "", x.threadsBody || "", x.igCaption || "", ...(x.thread || [])].join("\n");
-  for (const b of BANNED) { const m = allText.match(b.re); if (m) errors.push(`${b.why}：「${m[0]}」`); }
+  for (const b of BANNED) { const m = findHit(b, allText); if (m) errors.push(`${b.why}：「${m}」`); }
   const cardFiles = typeof x.card === "string" || Array.isArray(x.card);
   // Card text and the Threads hashtag are checked too, since they go out with the post.
   const all = [allText, x.title || "", x.threadsTag || "", ...(x.card && !cardFiles ? Object.values(x.card).flat(2).filter((v) => typeof v === "string") : [])].join("\n");
-  for (const c of COMPLIANCE) { const m = all.match(c.re); if (m) errors.push(`${c.why}：「${m[0]}」（コンプライアンスガイド${c.ref}）`); }
+  for (const c of COMPLIANCE) { const m = findHit(c, all); if (m) errors.push(`${c.why}：「${m}」（コンプライアンスガイド${c.ref}）`); }
   if ((allText.match(/#/g) || []).length > 1) warns.push("ハッシュタグが2つ以上（ガイド2：機械的な繰り返しを避ける）");
   if (x.image && !x.card) warns.push("カード以外の画像：出所とAI生成の明示を確認（ガイド1-3・2）");
   if (!sitePublic && /kenmorowork\.github\.io/.test(allText)) errors.push("非公開サイトへのリンク");

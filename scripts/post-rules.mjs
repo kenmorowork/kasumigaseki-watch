@@ -22,9 +22,22 @@ export function shortTitle(s) {
 export const OFFICIAL = /(^|\.)(go\.jp|e-gov\.go\.jp)$/;
 // Words that break neutrality: recommendations, calls to vote one way, party names.
 export const BANNED = [
-  { re: /おすすめ|オススメ|すべきです|しましょう|投票しよう|応援|支持します|賛成しよう|反対しよう/, why: "推奨・呼びかけの言葉" },
+  { re: /おすすめ|オススメ|すべきです|しましょう|投票しよう|応援|支持します|賛成しよう|反対しよう/, why: "推奨・呼びかけの言葉", negatable: true },
   { re: /自民党|自由民主党|立憲民主|公明党|日本維新|維新の会|共産党|国民民主|れいわ|参政党|社民党|日本保守党/, why: "政党名" },
 ];
+
+// A word right before a plain denial is not a recommendation: 「特定の政党を応援するものではありません」,
+// 「特定の政党や候補者は応援しません」 pass (2026-12-13). Only a denial that follows the word directly counts, so
+// 「応援しない理由はありません」「応援しないでください」「応援しませんか」「応援する人は少なくありません」 are still
+// held. Used only by rules marked negatable.
+const DENIAL = /^(?:は|も)?(?:する|し|せ|いたし|して|しており|しては)?(?:(?:もの|こと|目的|意図|趣旨|つもり|わけ)?(?:では|じゃ|は))?(?:ありません|ございません|ません|いません|おりません|ない|ず|おらず)(?![かでのと]|理由|人|方|者|声)/;
+export const isDenied = (text, end) => DENIAL.test(text.slice(end));
+// First hit of a rule in text, or null. A negatable rule skips hits that are only denied.
+export function findHit(rule, text) {
+  const re = new RegExp(rule.re.source, rule.re.flags.replace("g", "") + "g");
+  for (const m of String(text).matchAll(re)) if (!(rule.negatable && isDenied(text, m.index + m[0].length))) return m[0];
+  return null;
+}
 
 // From Ken's SNS運用コンプライアンス・リスク管理ガイド (Drive, JP Politics folder, added 2026-12-12).
 // Each rule names the guide section it comes from. Any hit holds the post: it is not auto-posted and

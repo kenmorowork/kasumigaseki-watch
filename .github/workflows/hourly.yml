@@ -59,9 +59,11 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data docs
           if git diff --cached --quiet; then echo "no change"; else git commit -m "data: daily update $(date -u +%FT%TZ)" && git push; fi
-      - name: Fail the run if the Threads key check failed (GitHub then emails the owner)
+      # Alert (2026-12-13): the key does not work, the weekly refresh failed, its expiry cannot be read,
+      # or it has 7 days or fewer left. data/threads-token.json is saved above, so the 08:15 check sees it too.
+      - name: Fail the run if the Threads key needs Ken (GitHub then emails the owner)
         if: steps.pub.outcome == 'failure'
-        run: echo "The Threads key check or refresh failed; see the 'Check and refresh the Threads key' step" && exit 1
+        run: echo "Threads key ALERT (dead key, failed refresh, or 7 days or fewer left); see the 'Check and refresh the Threads key' step" && exit 1
       - name: Upload page for Pages
         if: steps.vis.outputs.public == 'true'
         uses: actions/upload-pages-artifact@v3

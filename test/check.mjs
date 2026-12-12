@@ -165,3 +165,54 @@ import { igCaption, igImageNames, igImageUrls, pickForIg, igSlotBudget, imagesRe
     t("ig: posting follows the host the key belongs to", () => assert.ok(calls.filter((c) => c.method === "POST").every((c) => c.url.startsWith(FB_HOST))));
   })();
 }
+
+// 2026-12-13: 「応援」 in a plain denial is not a recommendation; real endorsement wording is still held.
+{
+  const day = { day: "2026-12-20" };
+  const with_ = (s) => checkPost({ ...good, body: `【総務省】テスト。${s}` }, day);
+  for (const s of ["特定の政党を応援するものではありません。", "特定の政党や候補者は応援しません。", "特定の政党を応援する目的ではありません。", "応援はしていません。", "特定の候補者を応援するものではない。"])
+    t(`neutrality: denial passes — ${s}`, () => { const r = with_(s); assert.equal(r.ok, true, r.errors.join()); });
+  for (const s of ["〇〇を応援しています。", "応援してください。", "みんなで応援しよう。", "応援します。", "応援しない理由はありません。", "応援しないでください。", "一緒に応援しませんか。", "応援するものではありません。でも〇〇を応援しています。", "おすすめです。"])
+    t(`neutrality: endorsement still held — ${s}`, () => { const r = with_(s); assert.equal(r.ok, false); assert.match(r.errors.join(), /推奨・呼びかけの言葉/); });
+  t("neutrality: a party name is held even in a denial", () => assert.equal(with_("自民党を応援するものではありません。").ok, false));
+  t("neutrality: Instagram caption uses the same denial rule", () => { const x = { ...good, id: "n1", platforms: ["ig"], egovId: "9", igCaption: "特定の政党を応援するものではありません。" }; assert.equal(pickForIg({ updated: "2026-12-20", posts: [x] }, { today: "2026-12-20" }).picked.length, 1); assert.equal(pickForIg({ updated: "2026-12-20", posts: [{ ...x, igCaption: "〇〇を応援しています。" }] }, { today: "2026-12-20" }).picked.length, 0); });
+}
+
+// 2026-12-13: Threads key alerts. Fake Meta, no network, never a real key.
+import { keepThreadsKey, WARN_DAYS } from "../scripts/threads-token.mjs";
+{
+  const NOW = Date.parse("2026-12-19T22:07:00Z"); // 07:07 JST on the 20th
+  const day = 864e5;
+  const fakeMeta = ({ me = { id: "1", username: "kasumi_watch" }, expiresIn = 59 * day, issuedAgo = 6 * day, refresh = { access_token: "TKN", expires_in: 60 * 86400 } } = {}) => {
+    const seen = [];
+    const f = async (url) => { seen.push(url.split("?")[0]); const body = /\/me\?/.test(url) ? me : /debug_token/.test(url) ? { data: { is_valid: true, expires_at: Math.floor((NOW + expiresIn) / 1000), issued_at: Math.floor((NOW - issuedAgo) / 1000) } } : /refresh_access_token/.test(url) ? refresh : {}; return { json: async () => body }; };
+    return { f, seen };
+  };
+  const run = (m, st, extra = {}) => keepThreadsKey({ tok: "TKN", uid: "1", st, today: "2026-12-20", now: NOW, f: m.f, ...extra });
+  const r1 = await run(fakeMeta(), { refreshed: "2026-12-18", ok: true });
+  t("threads key: 59 days left, refreshed 2 days ago → ok, no refresh, days left written", () => { assert.equal(r1.code, 0); assert.equal(r1.state.daysLeft, 59); assert.equal(r1.state.alert, false); assert.ok(!JSON.stringify(r1.state).includes("TKN")); });
+  const m2 = fakeMeta({ expiresIn: 3600e3, issuedAgo: 0 });
+  const r2 = await run(m2, {});
+  t("threads key: a 1-hour key alerts on its first morning", () => { assert.equal(r2.code, 2); assert.equal(r2.state.alert, true); assert.equal(r2.state.daysLeft, 0); assert.ok(!m2.seen.some((u) => /refresh_access_token/.test(u))); });
+  const r3 = await run(fakeMeta({ me: { error: { message: "Session has expired" } } }), { refreshed: "2026-12-18", ok: true });
+  t("threads key: a dead key alerts", () => { assert.equal(r3.code, 2); assert.match(r3.state.error, /expired/); });
+  const r4 = await run(fakeMeta({ me: { id: "2", username: "other" } }), { refreshed: "2026-12-18" });
+  t("threads key: a key for another account alerts", () => assert.equal(r4.code, 2));
+  const m5 = fakeMeta();
+  const r5 = await run(m5, { refreshed: "2026-12-13", ok: true });
+  t("threads key: refreshed after 7 days, days left from Meta's answer", () => { assert.equal(r5.code, 0); assert.ok(m5.seen.some((u) => /refresh_access_token/.test(u))); assert.equal(r5.state.refreshed, "2026-12-20"); assert.equal(r5.state.daysLeft, 60); });
+  const r6 = await run(fakeMeta({ refresh: { error: { message: "refresh failed" } } }), { refreshed: "2026-12-13", ok: true });
+  t("threads key: a failed weekly refresh alerts", () => { assert.equal(r6.code, 2); assert.equal(r6.state.alert, true); });
+  const m7 = fakeMeta({ expiresIn: 6 * day, refresh: { error: { message: "x" } } });
+  const r7 = await run(m7, { refreshed: "2026-12-18", ok: true });
+  t(`threads key: ${WARN_DAYS} days or fewer left tries a refresh early, and alerts when it fails`, () => { assert.ok(m7.seen.some((u) => /refresh_access_token/.test(u))); assert.equal(r7.code, 2); });
+  const r8 = await run(fakeMeta({ expiresIn: 6 * day }), { refreshed: "2026-12-18", ok: true });
+  t("threads key: an early refresh that works clears the warning", () => { assert.equal(r8.code, 0); assert.equal(r8.state.daysLeft, 60); });
+  const r9 = await run(fakeMeta({ expiresIn: 5 * day, refresh: { access_token: "NEW", expires_in: 60 * 86400 } }), { refreshed: "2026-12-18", ok: true });
+  t("threads key: a new token string from Meta keeps watching the old key's expiry", () => { assert.equal(r9.code, 2); assert.equal(r9.state.daysLeft, 5); assert.equal(r9.state.sameToken, false); });
+  const m10 = fakeMeta({ issuedAgo: 3600e3 });
+  const r10 = await run(m10, { refreshed: "2026-12-12", ok: true });
+  t("threads key: a key under 24 hours old is not refreshed", () => { assert.equal(r10.code, 0); assert.ok(!m10.seen.some((u) => /refresh_access_token/.test(u))); });
+  const r11 = await keepThreadsKey({ tok: "TKN", uid: "1", st: {}, today: "2026-12-20", now: NOW, f: async (u) => ({ json: async () => (/\/me\?/.test(u) ? { id: "1", username: "k" } : {}) }) });
+  t("threads key: unreadable expiry alerts", () => assert.equal(r11.code, 2));
+}

@@ -21,7 +21,7 @@
 import { existsSync, readFileSync, appendFileSync } from "node:fs";
 import { p, jstParts } from "./lib.mjs";
 import { checkPost } from "./qa.mjs";
-import { BANNED, COMPLIANCE } from "./post-rules.mjs";
+import { BANNED, COMPLIANCE, findHit } from "./post-rules.mjs";
 import { mergeDrafts } from "./publish.mjs";
 
 export const IG_HOST = "https://graph.instagram.com/v26.0";
@@ -65,7 +65,7 @@ export function pickForIg(d, { log = [], quiet = [], today, max = 1, day }) {
     const qa = checkPost(x, { sitePublic: !!d.sitePublic, day: d.updated || today });
     if (!qa.ok) { held.push({ id: x.id, why: qa.errors.join(" / ") }); continue; }
     const cap = igCaption(x);
-    const words = [...BANNED, ...COMPLIANCE].find((r) => r.re.test(cap));
+    const words = [...BANNED, ...COMPLIANCE].find((r) => findHit(r, cap));
     if (words) { held.push({ id: x.id, why: `キャプション：${words.why}` }); continue; }
     if (captionLength(cap) > IG_CAPTION_MAX) { held.push({ id: x.id, why: `キャプションが長すぎる（${captionLength(cap)}/${IG_CAPTION_MAX}）` }); continue; }
     if ((cap.match(/#/g) || []).length > IG_TAG_MAX) { held.push({ id: x.id, why: "ハッシュタグが30を超える" }); continue; }
