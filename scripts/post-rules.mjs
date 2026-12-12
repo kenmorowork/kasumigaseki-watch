@@ -15,7 +15,8 @@ export const md = (d) => { const [, m, day] = d.split("-").map(Number); return `
 export const daysBetween = (a, b) => Math.round((Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / 864e5);
 export function shortTitle(s) {
   return String(s).replace(/(について|に関する|に対する|に係る)?の?(御|ご)?意見(・情報)?の?(募集|公募)(について)?$/, "").replace(/に関する(御|ご)?意見(の)?募集(について)?$/, "").replace(/に対する(御|ご)?意見(の)?募集(について)?$/, "")
-    .replace(/（案）/g, "").replace(/\(案\)/g, "").replace(/について$/, "").replace(/\s+/g, " ").trim();
+    .replace(/（案）/g, "").replace(/\(案\)/g, "").replace(/について$/, "").replace(/\s+/g, " ").trim()
+    .replace(/^「([^「」]*)」?$/, "$1");
 }
 // Official hosts a post may link to.
 export const OFFICIAL = /(^|\.)(go\.jp|e-gov\.go\.jp)$/;

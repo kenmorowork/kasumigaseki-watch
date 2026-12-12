@@ -45,3 +45,16 @@ t("qa stops the private site link", () => assert.equal(checkPost({ ...good, body
 t("backup drafts file written", () => { const d = readJSON("data/drafts/2026-12-20.json"); assert.ok(Array.isArray(d.posts)); for (const x of d.posts) assert.equal(checkPost(x, { day: "2026-12-20" }).ok, true, x.id); });
 t("health file written", () => assert.ok(readJSON("data/health.json").sources.mofa.failStreak >= 1));
 t("締切カレンダー has a closed list section when any closed", () => { const h = readFileSync("docs/shimekiri.html", "utf8"); assert.ok(h.includes("締切カレンダー")); });
+import { pickForThreads, threadsText } from "../scripts/publish.mjs";
+{
+  const base = { ...good, platforms: ["x", "threads"], egovId: "1" };
+  const d = { updated: "2026-12-20", posts: [base, { ...base, id: "g2", egovId: "2" }, { ...base, id: "g3", egovId: "3" }, { ...base, id: "g4", egovId: "4" }] };
+  t("threads: caps posts per day", () => assert.equal(pickForThreads(d, { today: "2026-12-20", max: 3 }).picked.length, 3));
+  t("threads: never posts the same consultation twice", () => assert.equal(pickForThreads(d, { today: "2026-12-20", log: [{ platform: "threads", key: "1", result: "posted 9" }] }).picked.some((x) => x.egovId === "1"), false));
+  t("threads: quiet day posts nothing", () => assert.equal(pickForThreads(d, { today: "2026-12-20", quiet: ["2026-12-20"] }).picked.length, 0));
+  t("threads: QA failure is held", () => assert.equal(pickForThreads({ ...d, posts: [{ ...base, body: "【総務省】自民党が" }] }, { today: "2026-12-20" }).picked.length, 0));
+  t("threads: too long is held", () => assert.equal(pickForThreads({ ...d, posts: [{ ...base, body: "【総務省】" + "あ".repeat(600) }] }, { today: "2026-12-20" }).picked.length, 0));
+  t("threads text carries body, action and link", () => assert.match(threadsText(base), /テスト。\n\nやること：.*\nhttps:\/\/public-comment/));
+  t("short title drops wrapping quotes", () => assert.equal(shortTitle("「〇〇政令案」"), "〇〇政令案"));
+  t("backup drafts all fit Threads", () => { const dd = readJSON("data/drafts/2026-12-20.json"); assert.equal(pickForThreads(dd, { today: "2026-12-20", max: 9 }).held.length, 0); });
+}
