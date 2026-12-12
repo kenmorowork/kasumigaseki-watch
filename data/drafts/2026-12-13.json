@@ -1,0 +1,88 @@
+{
+ "account": "kasumi_watch",
+ "updated": "2026-12-13",
+ "origin": "backup-auto (scripts/drafts.mjs)",
+ "note": "予備の下書き。Museの07:30の下書きが本線。何も投稿しない。数字は data/releases.json（e-Govから自動取得）のみ。",
+ "posts": [
+  {
+   "id": "2026-12-13-auto-1",
+   "type": "I1",
+   "org": "厚生労働省",
+   "topic": "意見募集",
+   "title": "特定個人情報保護評価書（全項目評価書）",
+   "deadline": "2027-01-03",
+   "egovId": "495260281",
+   "body": "【厚生労働省】「特定個人情報保護評価書（全項目評価書）」について、意見を募集しています。誰でもe-Govから出せます（名前は任意）。",
+   "threadsBody": "【厚生労働省】「特定個人情報保護評価書（全項目評価書）」について、国が意見を募集しています。\n\n・締切：2027年1月3日中（23:59まで）\n・出せる人：誰でも（名前は書かなくても出せます）\n・出し方：下のe-Govのページで内容を読み、入力フォームから送れます",
+   "action": "やること：1月3日まで、ここから意見を出せます",
+   "actionShort": "やること：1月3日まで、e-Govから意見を出せます",
+   "link": "https://public-comment.e-gov.go.jp/servlet/Public?CLASSNAME=PCMMSTDETAIL&id=495260281&Mode=0",
+   "platforms": [
+    "x",
+    "threads",
+    "ig"
+   ],
+   "threadsTag": "パブリックコメント",
+   "card": {
+    "kind": "I1",
+    "org": "厚生労働省",
+    "title": "特定個人情報保護評価書（全項目評価書）",
+    "deadline": "2027年1月3日",
+    "q": [
+     "意見は1月3日まで、",
+     "e-Govから誰でも出せます"
+    ],
+    "src": "出所：e-Govパブリック・コメント（2026/12/04）"
+   },
+   "origin": "backup-auto",
+   "status": "needs_qa"
+  },
+  {
+   "id": "2026-12-13-auto-2",
+   "type": "T1",
+   "org": "経済産業省",
+   "topic": "意見募集",
+   "title": "「令和８年度「干しのり」「無糖の味付けのり」及び「のりの調製品（無糖の味付けのりを除く。）」の輸入割当てについて」",
+   "deadline": "2027-01-03",
+   "egovId": "595320125",
+   "body": "【経済産業省】「「令和８年度「干しのり」「無糖の味付けのり」及び「のりの調製品（無糖の味付けのりを除く。）」の輸入割当てについて」」について、意見を募集しています。誰でもe-Govから出せます（名前は任意）。",
+   "threadsBody": "【経済産業省】「「令和８年度「干しのり」「無糖の味付けのり」及び「のりの調製品（無糖の味付けのりを除く。）」の輸入割当てについて」」について、国が意見を募集しています。\n\n・締切：2027年1月3日中（23:59まで）\n・出せる人：誰でも（名前は書かなくても出せます）\n・出し方：下のe-Govのページで内容を読み、入力フォームから送れます",
+   "action": "やること：1月3日まで、ここから意見を出せます",
+   "actionShort": "やること：1月3日まで、e-Govから意見を出せます",
+   "link": "https://public-comment.e-gov.go.jp/servlet/Public?CLASSNAME=PCMMSTDETAIL&id=595320125&Mode=0",
+   "platforms": [
+    "x",
+    "threads"
+   ],
+   "threadsTag": "パブリックコメント",
+   "origin": "backup-auto",
+   "status": "needs_qa"
+  },
+  {
+   "id": "2026-12-13-auto-3",
+   "type": "I4",
+   "org": "e-Gov",
+   "topic": "意見募集",
+   "title": "来週締切の意見募集",
+   "body": "【今週の締切】国が意見を募集している案のうち、来週締切は3件です。\n・12月14日 所管省庁\n・12月14日 厚生労働省\n・12月16日 所管省庁",
+   "thread": [
+    "【今週の締切】国が意見を募集している案のうち、来週締切は3件です。\n・12月14日 所管省庁\n・12月14日 厚生労働省\n・12月16日 所管省庁\n\nそれぞれの中身と出し先を、この下に続けます。",
+    "1. 12月14日締切｜e-Gov掲載\n「都市再生緊急整備地域」\n誰でも、e-Govのこのページから意見を出せます。\nhttps://public-comment.e-gov.go.jp/servlet/Public?CLASSNAME=PCMMSTDETAIL&id=095260970&Mode=0",
+    "2. 12月14日締切｜厚生労働省\n「国民年金システムに関して厚生労働大臣が定める機能要件の標準の細目等の一部を改正する件等」\n誰でも、e-Govのこのページから意見を出せます。\nhttps://public-comment.e-gov.go.jp/servlet/Public?CLASSNAME=PCMMSTDETAIL&id=495260279&Mode=0",
+    "3. 12月16日締切｜e-Gov掲載\n「児童扶養手当システムに関して内閣総理大臣が定める機能要件の標準の細目並びに実装区分及び適合基準日並びに帳票要件の標準の…」\n誰でも、e-Govのこのページから意見を出せます。\nhttps://public-comment.e-gov.go.jp/servlet/Public?CLASSNAME=PCMMSTDETAIL&id=141000249&Mode=0"
+   ],
+   "threadsTag": "パブリックコメント",
+   "action": "やること：一覧から、ここで意見を出せます",
+   "actionShort": "やること：一覧から、e-Govで意見を出せます",
+   "link": "https://public-comment.e-gov.go.jp/pcm/list",
+   "platforms": [
+    "x",
+    "threads",
+    "ig"
+   ],
+   "origin": "backup-auto",
+   "status": "needs_qa"
+  }
+ ],
+ "sitePublic": false
+}
