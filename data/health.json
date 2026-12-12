@@ -1,24 +1,24 @@
 {
- "checked": "2026-12-12T16:46:15.535Z",
+ "checked": "2026-12-12T16:47:46.430Z",
  "sources": {
   "cao": {
    "org": "内閣府",
    "ok": true,
    "failStreak": 0,
    "lastError": "",
-   "lastOk": "2026-12-12T16:46:15.535Z"
+   "lastOk": "2026-12-12T16:47:46.430Z"
   },
   "mic": {
    "org": "総務省",
    "ok": true,
    "failStreak": 0,
    "lastError": "",
-   "lastOk": "2026-12-12T16:46:15.535Z"
+   "lastOk": "2026-12-12T16:47:46.430Z"
   },
   "mhlw": {
    "org": "厚生労働省",
    "ok": false,
-   "failStreak": 6,
+   "failStreak": 7,
    "lastError": "項目が0件（ページの作りが変わったか、取得を拒否された可能性）",
    "lastOk": "2026-12-09T23:12:52.007Z"
   },
@@ -27,40 +27,40 @@
    "ok": true,
    "failStreak": 0,
    "lastError": "",
-   "lastOk": "2026-12-12T16:46:15.535Z"
+   "lastOk": "2026-12-12T16:47:46.430Z"
   },
   "digi": {
    "org": "デジタル庁",
    "ok": true,
    "failStreak": 0,
    "lastError": "",
-   "lastOk": "2026-12-12T16:46:15.535Z"
+   "lastOk": "2026-12-12T16:47:46.430Z"
   },
   "maff": {
    "org": "農林水産省",
    "ok": true,
    "failStreak": 0,
    "lastError": "",
-   "lastOk": "2026-12-12T16:46:15.535Z"
+   "lastOk": "2026-12-12T16:47:46.430Z"
   },
   "fsa": {
    "org": "金融庁",
    "ok": true,
    "failStreak": 0,
    "lastError": "",
-   "lastOk": "2026-12-12T16:46:15.535Z"
+   "lastOk": "2026-12-12T16:47:46.430Z"
   },
   "pcm": {
    "org": "e-Gov",
    "ok": true,
    "failStreak": 0,
    "lastError": "",
-   "lastOk": "2026-12-12T16:46:15.535Z"
+   "lastOk": "2026-12-12T16:47:46.430Z"
   },
   "mofa": {
    "org": "外務省",
    "ok": false,
-   "failStreak": 16,
+   "failStreak": 17,
    "lastError": "HTTP 403",
    "lastOk": ""
   },
@@ -69,39 +69,39 @@
    "ok": true,
    "failStreak": 0,
    "lastError": "",
-   "lastOk": "2026-12-12T16:46:15.535Z"
+   "lastOk": "2026-12-12T16:47:46.430Z"
   },
   "mext": {
    "org": "文部科学省",
    "ok": true,
    "failStreak": 0,
    "lastError": "",
-   "lastOk": "2026-12-12T16:46:15.535Z"
+   "lastOk": "2026-12-12T16:47:46.430Z"
   },
   "caa": {
    "org": "消費者庁",
    "ok": true,
    "failStreak": 0,
    "lastError": "",
-   "lastOk": "2026-12-12T16:46:15.535Z"
+   "lastOk": "2026-12-12T16:47:46.430Z"
   },
   "shu": {
    "org": "衆議院",
    "ok": true,
    "failStreak": 0,
    "lastError": "",
-   "lastOk": "2026-12-12T16:46:15.535Z"
+   "lastOk": "2026-12-12T16:47:46.430Z"
   },
   "kanpo": {
    "org": "官報",
    "ok": true,
    "failStreak": 0,
    "lastError": "",
-   "lastOk": "2026-12-12T16:46:15.535Z"
+   "lastOk": "2026-12-12T16:47:46.430Z"
   }
  },
  "alerts": [
-  "厚生労働省：6回続けて取得できていない（項目が0件（ページの作りが変わったか、取得を拒否された可能性））",
-  "外務省：16回続けて取得できていない（HTTP 403）"
+  "厚生労働省：7回続けて取得できていない（項目が0件（ページの作りが変わったか、取得を拒否された可能性））",
+  "外務省：17回続けて取得できていない（HTTP 403）"
  ]
 }
