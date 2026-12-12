@@ -35,7 +35,7 @@ export function checkPost(x, { sitePublic = false, day = today } = {}) {
     if (!links.length) errors.push("連投に公式リンクがない");
     for (const u of links) { let h = ""; try { h = new URL(u).hostname; } catch {} if (!OFFICIAL.test(h)) errors.push(`連投に公式でないリンク（${h || u}）`); }
   }
-  const allText = [text, x.xText || "", x.threadsBody || "", ...(x.thread || [])].join("\n");
+  const allText = [text, x.xText || "", x.threadsBody || "", x.igCaption || "", ...(x.thread || [])].join("\n");
   for (const b of BANNED) { const m = allText.match(b.re); if (m) errors.push(`${b.why}：「${m[0]}」`); }
   const cardFiles = typeof x.card === "string" || Array.isArray(x.card);
   // Card text and the Threads hashtag are checked too, since they go out with the post.

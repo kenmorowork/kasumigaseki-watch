@@ -13,7 +13,7 @@
 - `scripts/health.mjs`：情報源ごとに「何日続けて取れていないか」を `data/health.json` に残す。2日続いたら alerts に出る。
 - `scripts/drafts.mjs`：`data/releases.json` から予備の下書き（I1・T1、締切3日前のR3、日曜のI4）を `data/drafts/<日付>.json` に作る。Museの07:30の下書きが本線で、これは控え。
 - `scripts/qa.mjs`：下書きの検査。Xの文字数（280）、公式（go.jp）リンク、締切がe-Govの記録と合うか、締切までの日数、推奨の言葉・政党名、非公開サイトへのリンク。Museの drafts_<日付>.json もそのまま検査できる（`node scripts/qa.mjs ファイル…`）。結果は `data/qa/<日付>.json`。
-- `scripts/publish.mjs`：投稿役。2026-12-12にKenが「Threadsは自動、Xは押すだけ」と決めた。Threadsへは、検査に合格し500字以内で、まだ出していない案だけを投稿する（作成と公開の間に約30秒待つ）。Museの下書き `data/drafts/muse-<日付>.json`（08:15の確認でDriveから入れる）を先に、予備の `data/drafts/<日付>.json` を後に読み、同じ案は1回だけ。`config/quiet-days.json` の日（選挙の投票日など）は出さない。結果は `data/publish-log.jsonl`。XはAPIが有料（リンクつき1本約0.2ドル）のため自動投稿せず、Kenが押すリンクだけ。Instagramは公開の画像URLが要るので未接続。
+- `scripts/publish.mjs`：投稿役。2026-12-12にKenが「Threadsは自動、Xは押すだけ」と決めた。Threadsへは、検査に合格し500字以内で、まだ出していない案だけを投稿する（作成と公開の間に約30秒待つ）。Museの下書き `data/drafts/muse-<日付>.json`（08:15の確認でDriveから入れる）を先に、予備の `data/drafts/<日付>.json` を後に読み、同じ案は1回だけ。`config/quiet-days.json` の日（選挙の投票日など）は出さない。結果は `data/publish-log.jsonl`。XはAPIが有料（リンクつき1本約0.2ドル）のため自動投稿せず、Kenが押すリンクだけ。Instagramは下の「Instagram」を参照。
 - `scripts/threads-token.mjs`：Threadsの鍵（60日で切れる）を週1回延長し、残り日数だけを `data/threads-token.json` に書く。鍵そのものは書かない。延長に失敗したらその朝の実行を失敗にする（GitHubから持ち主にメールが届く）。
 - Threadsの投稿枠（2026-12-12 Kenの決定「threadは常に複数」）：`.github/workflows/threads-slots.yml` が日本時間 09:00・12:30・18:00・21:00 に動き、1枠 `THREADS_PER_SLOT`（既定2）本、1日 `THREADS_DAILY_MAX`（既定8）本まで。数えるのは `data/publish-log.jsonl` のその日（日本時間）の投稿済み行。どちらもリポジトリ変数で変えられる。
 - 毎朝のワークフロー（07:07）：health → drafts → qa → Threadsの鍵の確認・延長 → DBシート → 保存。投稿はしない。Threads投稿は次の3つがそろうまで何もしない：
@@ -21,6 +21,17 @@
   2. シークレット `THREADS_USER_ID`（ThreadsのユーザーID）
   3. シークレット `THREADS_TOKEN`（threads_basic と threads_content_publish の長期トークン）
   どれもKenが GitHub の Settings → Secrets and variables → Actions で入れる。止めたいときは `AUTOPUBLISH` を `false` にするだけ。
+
+## Instagram（2026-12-12 追加、Kenの「自動化を進めて」）
+- 使うのはMetaの無料の公式API（Instagram API with Instagram Login、`graph.instagram.com`）。有料サービスは使わない。
+- `.github/workflows/ig-daily.yml` が毎日19:00（日本時間）に動き、1日 `IG_DAILY_MAX`（既定1）本まで。手で動かすと既定はキー確認だけ（投稿しない）。
+- `scripts/ig-publish.mjs`：`platforms` に `ig` がある下書きのうち、検査（コンプライアンス含む）に合格し、キャプションが2,200字・タグ30以内で、画像がすでに公開の画像置き場にあるものだけを出す。画像1枚は単体投稿、2〜10枚はカルーセル（1投稿と数える）。同じ案は1回だけ、投稿しない日は出さない。結果は `data/publish-log.jsonl`（platform: ig）。
+- 画像：公開リポジトリ `kenmorowork/kasumi-watch-media`（画像だけ）。08:15の確認が検査に通ったIG向け下書きのカード（Museの `<id>.png`、または card に書かれたファイル名）を `inbox/<日付>/` に入れ、向こうのワークフローがJPEG（4:5〜1.91:1）にして `ig/<日付>/<名前>.jpg` に置く。投稿役はそのURLだけを使い、下書きに書かれたURLは使わない。
+- `scripts/ig-token.mjs`：キー（60日）を週1回延長し、アカウント名と残り日数だけを `data/ig-token.json` に書く。キーそのものは書かない。
+- 投稿が始まる条件（どれもKenが GitHub の Settings → Secrets and variables → Actions で入れる）：
+  1. シークレット `IG_TOKEN`（instagram_business_basic と instagram_business_content_publish のキー）
+  2. リポジトリ変数 `IG_AUTOPUBLISH` = `true`（Threadsの `AUTOPUBLISH` とは別。止めたいときは `false`）
+  - `IG_USER_ID` は任意（入れると、キーのアカウントと合うかを確かめる）。
 
 ## コンプライアンス（2026-12-12 追加）
 Kenさんの「SNS運用コンプライアンス・リスク管理ガイド」（Drive の JP Politics フォルダ）を毎朝の下書きチェック（scripts/qa.mjs）に入れた。

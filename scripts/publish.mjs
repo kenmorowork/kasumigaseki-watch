@@ -11,7 +11,7 @@
 // the backup drafts (data/drafts/<date>.json). Waits ~30 s between creating and publishing, as Meta's docs
 // advise. Every live result goes to data/publish-log.jsonl.
 // X: no API posting (X's API is pay-per-use, about $0.20 a post with a link; Ken's rule is no paid X API).
-// Instagram: needs a public image URL; not wired.
+// Instagram: scripts/ig-publish.mjs (ig-daily.yml, 19:00 JST, IG_AUTOPUBLISH; images from kenmorowork/kasumi-watch-media).
 //   node scripts/publish.mjs [drafts.json ...] [--live]
 import { existsSync, readFileSync, appendFileSync } from "node:fs";
 import { p, jstParts } from "./lib.mjs";

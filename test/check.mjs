@@ -79,3 +79,56 @@ t("tiers: chain with a non-official link is held", () => assert.equal(checkPost(
 t("tiers: chain is checked for compliance in every part", () => assert.equal(checkPost({ ...good, thread: ["【総務省】あ", "衝撃の改正 https://www.soumu.go.jp/"] }, { day: "2026-12-20" }).ok, false));
 t("tiers: chains wait for THREADS_CHAIN", () => { const c = { ...good, id: "c1", platforms: ["threads"], thread: ["【総務省】一覧", "1. 詳細 https://www.soumu.go.jp/"] }; assert.equal(pickForThreads({ posts: [c] }, { today: "2026-12-20" }).picked.length, 0); assert.equal(pickForThreads({ posts: [c] }, { today: "2026-12-20", chain: true }).picked.length, 1); });
 t("cards: Muse image file names are accepted", () => { assert.equal(checkPost({ ...good, card: ["2026-12-20-g-1.png", "2026-12-20-g-2.png"] }, { day: "2026-12-20" }).ok, true); assert.equal(checkPost({ ...good, card: "x.pdf" }, { day: "2026-12-20" }).ok, false); });
+
+import { igCaption, igImageNames, igImageUrls, pickForIg, igSlotBudget, imagesReady, postIg, IG_HOST } from "../scripts/ig-publish.mjs";
+{
+  const base = { ...good, id: "2026-12-20-g", platforms: ["x", "threads", "ig"], egovId: "1", threadsTag: "パブリックコメント" };
+  const d = { updated: "2026-12-20", posts: [base, { ...base, id: "2026-12-20-h", egovId: "2" }, { ...base, id: "t-only", egovId: "3", platforms: ["threads"] }] };
+  const B = "https://raw.githubusercontent.com/kenmorowork/kasumi-watch-media/main";
+  t("ig: caption has body, action, source and one tag", () => { const c = igCaption(base); assert.match(c, /テスト。\n\nやること：.*\n出典：https:\/\/public-comment.*\n\n#パブリックコメント$/); });
+  t("ig: image is Muse's <id>.png by default, as a JPEG in the store", () => assert.deepEqual(igImageUrls(base, "2026-12-20"), [`${B}/ig/2026-12-20/2026-12-20-g.jpg`]));
+  t("ig: card file names become a carousel in order", () => assert.deepEqual(igImageUrls({ ...base, card: ["a-1.png", "a-2.jpg"] }, "2026-12-20"), [`${B}/ig/2026-12-20/a-1.jpg`, `${B}/ig/2026-12-20/a-2.jpg`]));
+  t("ig: a URL or path in a draft never escapes the store", () => { assert.deepEqual(igImageNames({ igImages: ["https://evil.example.com/x.png", "../../y.jpg", "z.gif"] }), ["x.png", "y.jpg"]); assert.ok(igImageUrls({ igImages: ["https://evil.example.com/x.png"] }, "2026-12-20").every((u) => u.startsWith(B + "/ig/"))); });
+  t("ig: one post a day by default", () => { const r = pickForIg(d, { today: "2026-12-20" }); assert.equal(r.picked.length, 1); assert.equal(r.picked[0].id, "2026-12-20-g"); assert.ok(r.held.some((h) => /上限/.test(h.why))); });
+  t("ig: only drafts marked for ig", () => assert.ok(!pickForIg(d, { today: "2026-12-20", max: 9 }).picked.some((x) => x.id === "t-only")));
+  t("ig: never the same draft twice", () => assert.equal(pickForIg(d, { today: "2026-12-20", max: 9, log: [{ platform: "ig", key: "ig-1", result: "posted 5" }] }).picked.some((x) => x.egovId === "1"), false));
+  t("ig: a Threads post of the same draft does not block Instagram", () => assert.equal(pickForIg(d, { today: "2026-12-20", log: [{ platform: "threads", key: "1", result: "posted 5" }] }).picked.length, 1));
+  t("ig: quiet day posts nothing", () => assert.equal(pickForIg(d, { today: "2026-12-20", quiet: ["2026-12-20"] }).picked.length, 0));
+  t("ig: QA and compliance failures are held", () => { assert.equal(pickForIg({ ...d, posts: [{ ...base, body: "【総務省】衝撃の改正。" }] }, { today: "2026-12-20" }).picked.length, 0); assert.equal(pickForIg({ ...d, posts: [{ ...base, igCaption: "今が買い時 #a" }] }, { today: "2026-12-20" }).picked.length, 0); });
+  t("ig: caption over 2,200 is held", () => assert.equal(pickForIg({ ...d, posts: [{ ...base, igCaption: "あ".repeat(2201) }] }, { today: "2026-12-20" }).picked.length, 0));
+  t("ig: more than 10 images is held", () => assert.equal(pickForIg({ ...d, posts: [{ ...base, card: [...Array(11)].map((_, i) => `c${i}.png`) }] }, { today: "2026-12-20" }).picked.length, 0));
+  t("ig: daily count is per JST day and Instagram only", () => { const log = [{ platform: "ig", result: "posted 1", at: "2026-12-20T01:00:00Z" }, { platform: "threads", result: "posted 2", at: "2026-12-20T01:00:00Z" }, { platform: "ig", result: "posted 3", at: "2026-12-19T14:30:00Z" }]; assert.deepEqual(igSlotBudget(log, "2026-12-20"), { postedToday: 1, max: 0 }); assert.equal(igSlotBudget(log, "2026-12-20", 2).max, 1); });
+  // Fake Instagram API: records calls, never touches the network.
+  const fake = (statuses = {}) => {
+    const calls = []; let n = 0;
+    const f = async (url, opt = {}) => {
+      calls.push({ url, method: opt.method || "GET", body: opt.body ? Object.fromEntries(opt.body) : null });
+      if (opt.method === "HEAD") return { ok: !/missing/.test(url), headers: { get: () => (/png$/.test(url) ? "image/png" : "image/jpeg") } };
+      if (/status_code/.test(url)) { const id = url.split("/").pop().split("?")[0]; return { json: async () => ({ status_code: statuses[id] || "FINISHED" }) }; }
+      if (/media_publish$/.test(url)) return { json: async () => ({ id: "PUB1" }) };
+      return { json: async () => ({ id: `C${++n}` }) };
+    };
+    return { f, calls };
+  };
+  const opts = (f) => ({ uid: "178", tok: "TKN", f, sleep: async () => {}, waitMs: 0 });
+  await (async () => {
+    const { f, calls } = fake();
+    const r = await postIg({ urls: [`${B}/ig/2026-12-20/a.jpg`], caption: "cap", alt: "alt" }, opts(f));
+    t("ig: single image posts with image_url, caption and alt text, then publishes", () => { assert.equal(r, "posted PUB1"); const posts = calls.filter((c) => c.method === "POST"); assert.equal(posts.length, 2); assert.equal(posts[0].url, `${IG_HOST}/178/media`); assert.equal(posts[0].body.image_url, `${B}/ig/2026-12-20/a.jpg`); assert.equal(posts[0].body.caption, "cap"); assert.equal(posts[0].body.alt_text, "alt"); assert.equal(posts[1].body.creation_id, "C1"); });
+  })();
+  await (async () => {
+    const { f, calls } = fake();
+    const r = await postIg({ urls: ["u1.jpg", "u2.jpg", "u3.jpg"], caption: "cap" }, opts(f));
+    t("ig: carousel = item containers, one CAROUSEL container with the caption, one publish", () => { assert.equal(r, "posted PUB1"); const posts = calls.filter((c) => c.method === "POST"); assert.equal(posts.length, 5); assert.ok(posts.slice(0, 3).every((c) => c.body.is_carousel_item === "true" && !c.body.caption)); assert.equal(posts[3].body.media_type, "CAROUSEL"); assert.equal(posts[3].body.children, "C1,C2,C3"); assert.equal(posts[3].body.caption, "cap"); assert.equal(posts[4].body.creation_id, "C4"); });
+  })();
+  await (async () => {
+    const { f, calls } = fake({ C1: "ERROR" });
+    const r = await postIg({ urls: ["u1.jpg"], caption: "cap" }, opts(f));
+    t("ig: a failed container is not published", () => { assert.match(r, /^error: container ERROR/); assert.ok(!calls.some((c) => /media_publish/.test(c.url))); });
+  })();
+  await (async () => {
+    const { f } = fake();
+    const a = await imagesReady([`${B}/ig/2026-12-20/a.jpg`], f), b = await imagesReady([`${B}/ig/2026-12-20/missing.jpg`], f), c = await imagesReady([`${B}/x.png`], f);
+    t("ig: images must already be public JPEGs", () => { assert.equal(a, ""); assert.match(b, /まだ公開置き場にない/); assert.match(c, /JPEGでない/); });
+  })();
+}

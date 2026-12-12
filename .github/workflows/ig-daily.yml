@@ -1,0 +1,60 @@
+name: ig-daily
+
+# Instagram: about one image post a day (Ken 2026-12-12), at 19:00 JST.
+# Posts only when Ken has set the repository variable IG_AUTOPUBLISH=true and the secret IG_TOKEN;
+# otherwise it is a dry run that only prints what it would post.
+# Images come from the public image store kenmorowork/kasumi-watch-media (ig/<date>/<name>.jpg).
+# Started by hand, it only checks the Instagram key (mode "check") unless "post" is chosen.
+on:
+  schedule:
+    - cron: "0 10 * * *"   # 19:00 JST
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "check = key check only, posts nothing / post = same as the 19:00 run"
+        type: choice
+        options: [check, post]
+        default: check
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hourly-collect
+  cancel-in-progress: false
+
+jobs:
+  ig:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check and refresh the Instagram key (posts nothing)
+        id: key
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+        run: node scripts/ig-token.mjs ${{ github.event_name == 'workflow_dispatch' && '--check' || '' }}
+        continue-on-error: true
+      - name: Post today's Instagram draft
+        id: pub
+        if: github.event_name == 'schedule' || inputs.mode == 'post'
+        env:
+          IG_AUTOPUBLISH: ${{ vars.IG_AUTOPUBLISH }}
+          IG_DAILY_MAX: ${{ vars.IG_DAILY_MAX }}
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+        run: node scripts/ig-publish.mjs --live
+        continue-on-error: true
+      - name: Save the log
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/publish-log.jsonl data/ig-token.json 2>/dev/null || true
+          if git diff --cached --quiet; then echo "no change"; else git commit -m "data: Instagram log" && git pull --rebase -q && git push; fi
+      - name: Fail the run if the key check or posting failed (GitHub then emails the owner)
+        if: steps.key.outcome == 'failure' || steps.pub.outcome == 'failure'
+        run: echo "Instagram key check or posting failed; see the steps above" && exit 1
