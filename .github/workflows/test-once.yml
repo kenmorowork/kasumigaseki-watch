@@ -1,0 +1,48 @@
+name: test-once
+
+# One approved image post to Threads and Instagram (config/test-once.json). Started by hand only.
+# Ken approves the exact image and text first; the script never posts the same id twice per platform.
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "both / threads / ig"
+        type: choice
+        options: [both, threads, ig]
+        default: both
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hourly-collect
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Post the approved image post once
+        id: post
+        env:
+          TEST_ONLY: ${{ inputs.only }}
+          THREADS_USER_ID: ${{ secrets.THREADS_USER_ID }}
+          THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID || vars.IG_USER_ID }}
+        run: node scripts/test-once.mjs
+        continue-on-error: true
+      - name: Save the log
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/publish-log.jsonl 2>/dev/null || true
+          if git diff --cached --quiet; then echo "no change"; else git commit -m "data: test post log" && git pull --rebase -q && git push; fi
+      - name: Fail if posting failed
+        if: steps.post.outcome == 'failure'
+        run: exit 1
