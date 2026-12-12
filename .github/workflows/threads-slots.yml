@@ -1,0 +1,50 @@
+name: threads-slots
+
+# Posts to Threads four times a day (Ken 2026-12-12: "threadは常に複数"): JST 09:00, 12:30, 18:00, 21:00.
+# Each slot posts up to THREADS_PER_SLOT (default 2), at most THREADS_DAILY_MAX (default 8) a JST day.
+# Posts only when Ken has set the repository variable AUTOPUBLISH=true and the Threads key; otherwise a dry run.
+# Reads data/drafts/muse-<date>.json (Muse's drafts, pushed by the 08:15 check) first, then data/drafts/<date>.json.
+on:
+  schedule:
+    - cron: "0 0 * * *"    # 09:00 JST
+    - cron: "30 3 * * *"   # 12:30 JST
+    - cron: "0 9 * * *"    # 18:00 JST
+    - cron: "0 12 * * *"   # 21:00 JST
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hourly-collect
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Post this slot's Threads drafts
+        id: pub
+        env:
+          AUTOPUBLISH: ${{ vars.AUTOPUBLISH }}
+          THREADS_CHAIN: ${{ vars.THREADS_CHAIN }}
+          THREADS_PER_SLOT: ${{ vars.THREADS_PER_SLOT }}
+          THREADS_DAILY_MAX: ${{ vars.THREADS_DAILY_MAX }}
+          THREADS_USER_ID: ${{ secrets.THREADS_USER_ID }}
+          THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
+        run: node scripts/publish.mjs --live
+        continue-on-error: true
+      - name: Save the log
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/publish-log.jsonl 2>/dev/null || true
+          if git diff --cached --quiet; then echo "no change"; else git commit -m "data: Threads slot log" && git pull --rebase -q && git push; fi
+      - name: Fail the run if posting failed (GitHub then emails the owner)
+        if: steps.pub.outcome == 'failure'
+        run: echo "Threads posting failed; see the 'Post this slot's Threads drafts' step" && exit 1

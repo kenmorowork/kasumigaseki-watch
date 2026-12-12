@@ -13,9 +13,10 @@
 - `scripts/health.mjs`：情報源ごとに「何日続けて取れていないか」を `data/health.json` に残す。2日続いたら alerts に出る。
 - `scripts/drafts.mjs`：`data/releases.json` から予備の下書き（I1・T1、締切3日前のR3、日曜のI4）を `data/drafts/<日付>.json` に作る。Museの07:30の下書きが本線で、これは控え。
 - `scripts/qa.mjs`：下書きの検査。Xの文字数（280）、公式（go.jp）リンク、締切がe-Govの記録と合うか、締切までの日数、推奨の言葉・政党名、非公開サイトへのリンク。Museの drafts_<日付>.json もそのまま検査できる（`node scripts/qa.mjs ファイル…`）。結果は `data/qa/<日付>.json`。
-- `scripts/publish.mjs`：投稿役。2026-12-12にKenが「Threadsは自動、Xは押すだけ」と決めた。Threadsへは、検査に合格し500字以内で、まだ出していない案だけを1日3本まで投稿する（作成と公開の間に約30秒待つ）。`config/quiet-days.json` の日（選挙の投票日など）は出さない。結果は `data/publish-log.jsonl`。XはAPIが有料（リンクつき1本約0.2ドル）のため自動投稿せず、Kenが押すリンクだけ。Instagramは公開の画像URLが要るので未接続。
+- `scripts/publish.mjs`：投稿役。2026-12-12にKenが「Threadsは自動、Xは押すだけ」と決めた。Threadsへは、検査に合格し500字以内で、まだ出していない案だけを投稿する（作成と公開の間に約30秒待つ）。Museの下書き `data/drafts/muse-<日付>.json`（08:15の確認でDriveから入れる）を先に、予備の `data/drafts/<日付>.json` を後に読み、同じ案は1回だけ。`config/quiet-days.json` の日（選挙の投票日など）は出さない。結果は `data/publish-log.jsonl`。XはAPIが有料（リンクつき1本約0.2ドル）のため自動投稿せず、Kenが押すリンクだけ。Instagramは公開の画像URLが要るので未接続。
 - `scripts/threads-token.mjs`：Threadsの鍵（60日で切れる）を週1回延長し、残り日数だけを `data/threads-token.json` に書く。鍵そのものは書かない。延長に失敗したらその朝の実行を失敗にする（GitHubから持ち主にメールが届く）。
-- 毎朝のワークフロー：health → drafts → qa → Threads投稿 → DBシート → 保存。Threads投稿は次の3つがそろうまで何もしない：
+- Threadsの投稿枠（2026-12-12 Kenの決定「threadは常に複数」）：`.github/workflows/threads-slots.yml` が日本時間 09:00・12:30・18:00・21:00 に動き、1枠 `THREADS_PER_SLOT`（既定2）本、1日 `THREADS_DAILY_MAX`（既定8）本まで。数えるのは `data/publish-log.jsonl` のその日（日本時間）の投稿済み行。どちらもリポジトリ変数で変えられる。
+- 毎朝のワークフロー（07:07）：health → drafts → qa → Threadsの鍵の確認・延長 → DBシート → 保存。投稿はしない。Threads投稿は次の3つがそろうまで何もしない：
   1. リポジトリ変数 `AUTOPUBLISH` = `true`
   2. シークレット `THREADS_USER_ID`（ThreadsのユーザーID）
   3. シークレット `THREADS_TOKEN`（threads_basic と threads_content_publish の長期トークン）

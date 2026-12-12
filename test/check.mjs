@@ -45,7 +45,7 @@ t("qa stops the private site link", () => assert.equal(checkPost({ ...good, body
 t("backup drafts file written", () => { const d = readJSON("data/drafts/2026-12-20.json"); assert.ok(Array.isArray(d.posts)); for (const x of d.posts) assert.equal(checkPost(x, { day: "2026-12-20" }).ok, true, x.id); });
 t("health file written", () => assert.ok(readJSON("data/health.json").sources.mofa.failStreak >= 1));
 t("締切カレンダー has a closed list section when any closed", () => { const h = readFileSync("docs/shimekiri.html", "utf8"); assert.ok(h.includes("締切カレンダー")); });
-import { pickForThreads, threadsText } from "../scripts/publish.mjs";
+import { pickForThreads, threadsText, mergeDrafts, slotBudget } from "../scripts/publish.mjs";
 {
   const base = { ...good, platforms: ["x", "threads"], egovId: "1" };
   const d = { updated: "2026-12-20", posts: [base, { ...base, id: "g2", egovId: "2" }, { ...base, id: "g3", egovId: "3" }, { ...base, id: "g4", egovId: "4" }] };
@@ -54,6 +54,12 @@ import { pickForThreads, threadsText } from "../scripts/publish.mjs";
   t("threads: quiet day posts nothing", () => assert.equal(pickForThreads(d, { today: "2026-12-20", quiet: ["2026-12-20"] }).picked.length, 0));
   t("threads: QA failure is held", () => assert.equal(pickForThreads({ ...d, posts: [{ ...base, body: "【総務省】自民党が" }] }, { today: "2026-12-20" }).picked.length, 0));
   t("threads: too long is held", () => assert.equal(pickForThreads({ ...d, posts: [{ ...base, body: "【総務省】" + "あ".repeat(600) }] }, { today: "2026-12-20" }).picked.length, 0));
+  t("slots: muse drafts come first and duplicates are dropped", () => { const m = mergeDrafts([{ posts: [{ ...base, id: "m1" }] }, d]); assert.equal(m.posts[0].id, "m1"); assert.equal(m.posts.length, 4); });
+  t("slots: missing muse file is fine", () => assert.equal(mergeDrafts([undefined, d]).posts.length, 4));
+  t("slots: 2 per slot by default", () => assert.equal(slotBudget([], "2026-12-20").max, 2));
+  t("slots: daily max counts only today's posted lines", () => { const log = [...Array(7)].map(() => ({ platform: "threads", result: "posted 1", at: "2026-12-20T03:00:00Z" })).concat([{ platform: "threads", result: "posted 1", at: "2026-12-18T03:00:00Z" }, { platform: "threads", result: "error: x", at: "2026-12-20T03:00:00Z" }]); const b = slotBudget(log, "2026-12-20"); assert.equal(b.postedToday, 7); assert.equal(b.max, 1); });
+  t("slots: JST day boundary (23:30 JST on the 19th is not the 20th)", () => assert.equal(slotBudget([{ platform: "threads", result: "posted 1", at: "2026-12-19T14:30:00Z" }], "2026-12-20").postedToday, 0));
+  t("slots: nothing when the day is full", () => assert.equal(slotBudget([...Array(8)].map(() => ({ platform: "threads", result: "posted 1", at: "2026-12-20T01:00:00Z" })), "2026-12-20").max, 0));
   t("threads text carries body, action and link", () => assert.match(threadsText(base), /テスト。\n\nやること：.*\nhttps:\/\/public-comment/));
   t("short title drops wrapping quotes", () => assert.equal(shortTitle("「〇〇政令案」"), "〇〇政令案"));
   t("backup drafts all fit Threads (chains wait for THREADS_CHAIN)", () => { const dd = readJSON("data/drafts/2026-12-20.json"); assert.equal(pickForThreads(dd, { today: "2026-12-20", max: 9, chain: true }).held.length, 0); const h = pickForThreads(dd, { today: "2026-12-20", max: 9 }).held; assert.ok(h.every((x) => /連投/.test(x.why))); });

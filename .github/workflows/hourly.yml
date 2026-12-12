@@ -39,14 +39,13 @@ jobs:
       - name: Source health, backup drafts, draft checks (posts nothing)
         run: node scripts/health.mjs && node scripts/drafts.mjs && node scripts/qa.mjs
         continue-on-error: true
-      - name: Post to Threads (only when Ken has set AUTOPUBLISH=true and the Threads key)
+      # Threads posting moved to threads-slots.yml (4 slots a day, 2026-12-12). This step only keeps the key alive.
+      - name: Check and refresh the Threads key
         id: pub
         env:
-          AUTOPUBLISH: ${{ vars.AUTOPUBLISH }}
-          THREADS_CHAIN: ${{ vars.THREADS_CHAIN }}
           THREADS_USER_ID: ${{ secrets.THREADS_USER_ID }}
           THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
-        run: node scripts/threads-token.mjs && node scripts/publish.mjs --live
+        run: node scripts/threads-token.mjs
         continue-on-error: true
       - name: Write new rows to the database sheet
         env:
@@ -60,9 +59,9 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data docs
           if git diff --cached --quiet; then echo "no change"; else git commit -m "data: daily update $(date -u +%FT%TZ)" && git push; fi
-      - name: Fail the run if Threads posting failed (GitHub then emails the owner)
+      - name: Fail the run if the Threads key check failed (GitHub then emails the owner)
         if: steps.pub.outcome == 'failure'
-        run: echo "Threads posting or the Threads key failed; see the 'Post to Threads' step" && exit 1
+        run: echo "The Threads key check or refresh failed; see the 'Check and refresh the Threads key' step" && exit 1
       - name: Upload page for Pages
         if: steps.vis.outputs.public == 'true'
         uses: actions/upload-pages-artifact@v3
