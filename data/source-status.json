@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-12T09:10:28.843Z",
+ "checked": "2026-12-12T09:35:47.424Z",
  "sources": [
   {
    "id": "cao",
@@ -78,7 +78,7 @@
    "url": "https://public-comment.e-gov.go.jp/rss/pcm_list.xml",
    "ok": true,
    "found": 22,
-   "added": 7,
+   "added": 0,
    "error": ""
   },
   {
