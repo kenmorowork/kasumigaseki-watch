@@ -22,11 +22,12 @@ jobs:
       public: ${{ steps.vis.outputs.public }}
     steps:
       - uses: actions/checkout@v4
-      - name: Is the repository public?
+      # The site goes live only when Ken sets the repository variable PUBLISH=true (README「公開について」).
+      # Until 2026-12-13 this followed the repository being public; the repo became public while Pages is off,
+      # so every morning run failed at deploy and buried the Threads key alert. Ken: 「サイトは後で考える」.
+      - name: Is publishing switched on?
         id: vis
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: echo "public=$(gh api repos/${{ github.repository }} --jq '.private == false')" >> "$GITHUB_OUTPUT"
+        run: echo "public=${{ vars.PUBLISH == 'true' }}" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -70,7 +71,7 @@ jobs:
         with:
           path: docs
 
-  # 公開はリポジトリを公開（public）にしたときだけ動く（Kenの承認後）
+  # 公開はリポジトリ変数 PUBLISH=true のときだけ動く（Kenが入れる）
   deploy:
     needs: collect
     if: needs.collect.outputs.public == 'true'
