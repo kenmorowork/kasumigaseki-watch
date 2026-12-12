@@ -37,8 +37,9 @@ export function checkPost(x, { sitePublic = false, day = today } = {}) {
   }
   const allText = [text, x.xText || "", x.threadsBody || "", ...(x.thread || [])].join("\n");
   for (const b of BANNED) { const m = allText.match(b.re); if (m) errors.push(`${b.why}：「${m[0]}」`); }
+  const cardFiles = typeof x.card === "string" || Array.isArray(x.card);
   // Card text and the Threads hashtag are checked too, since they go out with the post.
-  const all = [allText, x.title || "", x.threadsTag || "", ...(x.card ? Object.values(x.card).flat(2).filter((v) => typeof v === "string") : [])].join("\n");
+  const all = [allText, x.title || "", x.threadsTag || "", ...(x.card && !cardFiles ? Object.values(x.card).flat(2).filter((v) => typeof v === "string") : [])].join("\n");
   for (const c of COMPLIANCE) { const m = all.match(c.re); if (m) errors.push(`${c.why}：「${m[0]}」（コンプライアンスガイド${c.ref}）`); }
   if ((allText.match(/#/g) || []).length > 1) warns.push("ハッシュタグが2つ以上（ガイド2：機械的な繰り返しを避ける）");
   if (x.image && !x.card) warns.push("カード以外の画像：出所とAI生成の明示を確認（ガイド1-3・2）");
@@ -50,7 +51,10 @@ export function checkPost(x, { sitePublic = false, day = today } = {}) {
     if (id && dlById[id] && closeDate(dlById[id]) !== x.deadline) errors.push(`締切がe-Govの記録と違う（下書き ${x.deadline}、記録 ${closeDate(dlById[id])}）`);
     if (id && !dlById[id]) warns.push("この案件の締切が記録になく、照合できない");
   }
-  if (x.card && !x.card.src) errors.push("カードに出所がない");
+  // card is either a text spec for our own card ({..., src}) or Muse's image file names (string or list), whose
+  // source line is printed on the image; those are checked by a person when Ken looks at the cards.
+  if (x.card && !cardFiles && !x.card.src) errors.push("カードに出所がない");
+  if (cardFiles && ![].concat(x.card).every((f) => /\.(png|jpe?g)$/i.test(f))) errors.push("カードのファイル名がpng/jpgでない");
   return { id: x.id, type: x.type, key: (x.egovId || egovId(x.link || "")) + (x.type === "R3" ? "-R3" : "") || "", len, ok: errors.length === 0, errors, warns };
 }
 
