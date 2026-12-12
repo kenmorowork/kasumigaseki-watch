@@ -23,15 +23,17 @@
   どれもKenが GitHub の Settings → Secrets and variables → Actions で入れる。止めたいときは `AUTOPUBLISH` を `false` にするだけ。
 
 ## Instagram（2026-12-12 追加、Kenの「自動化を進めて」）
-- 使うのはMetaの無料の公式API（Instagram API with Instagram Login、`graph.instagram.com`）。有料サービスは使わない。
+- 使うのはMetaの無料の公式API。有料サービスは使わない。キーは2種類どちらでも動く（`connect()` が自動で見分ける）：
+  - Instagram Login のキー（60日）→ `graph.instagram.com`
+  - Unified login のキー（Metaのダッシュボードで推奨。システムユーザーのキー）や Facebook login のキー → `graph.facebook.com`
 - `.github/workflows/ig-daily.yml` が毎日19:00（日本時間）に動き、1日 `IG_DAILY_MAX`（既定1）本まで。手で動かすと既定はキー確認だけ（投稿しない）。
 - `scripts/ig-publish.mjs`：`platforms` に `ig` がある下書きのうち、検査（コンプライアンス含む）に合格し、キャプションが2,200字・タグ30以内で、画像がすでに公開の画像置き場にあるものだけを出す。画像1枚は単体投稿、2〜10枚はカルーセル（1投稿と数える）。同じ案は1回だけ、投稿しない日は出さない。結果は `data/publish-log.jsonl`（platform: ig）。
 - 画像：公開リポジトリ `kenmorowork/kasumi-watch-media`（画像だけ）。08:15の確認が検査に通ったIG向け下書きのカード（Museの `<id>.png`、または card に書かれたファイル名）を `inbox/<日付>/` に入れ、向こうのワークフローがJPEG（4:5〜1.91:1）にして `ig/<日付>/<名前>.jpg` に置く。投稿役はそのURLだけを使い、下書きに書かれたURLは使わない。
-- `scripts/ig-token.mjs`：キー（60日）を週1回延長し、アカウント名と残り日数だけを `data/ig-token.json` に書く。キーそのものは書かない。
+- `scripts/ig-token.mjs`：Instagram Login のキー（60日）は週1回延長する。Unified login のキーには延長の仕組みがなく、期限はMeta側の設定（configuration）で決まるので、週1回使えるかだけ確かめる。アカウント名・キーの種類・残り日数だけを `data/ig-token.json` に書き、キーそのものは書かない。
 - 投稿が始まる条件（どれもKenが GitHub の Settings → Secrets and variables → Actions で入れる）：
-  1. シークレット `IG_TOKEN`（instagram_business_basic と instagram_business_content_publish のキー）
+  1. シークレット `IG_TOKEN`（Instagram Login なら instagram_business_basic・instagram_business_content_publish、Unified login なら instagram_basic・instagram_content_publish のキー）
   2. リポジトリ変数 `IG_AUTOPUBLISH` = `true`（Threadsの `AUTOPUBLISH` とは別。止めたいときは `false`）
-  - `IG_USER_ID` は任意（入れると、キーのアカウントと合うかを確かめる）。
+  - `IG_USER_ID`（変数かシークレット）は任意。キーが複数のアカウントに届くときはこれでどれか決める。
 
 ## コンプライアンス（2026-12-12 追加）
 Kenさんの「SNS運用コンプライアンス・リスク管理ガイド」（Drive の JP Politics フォルダ）を毎朝の下書きチェック（scripts/qa.mjs）に入れた。

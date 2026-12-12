@@ -80,7 +80,7 @@ t("tiers: chain is checked for compliance in every part", () => assert.equal(che
 t("tiers: chains wait for THREADS_CHAIN", () => { const c = { ...good, id: "c1", platforms: ["threads"], thread: ["【総務省】一覧", "1. 詳細 https://www.soumu.go.jp/"] }; assert.equal(pickForThreads({ posts: [c] }, { today: "2026-12-20" }).picked.length, 0); assert.equal(pickForThreads({ posts: [c] }, { today: "2026-12-20", chain: true }).picked.length, 1); });
 t("cards: Muse image file names are accepted", () => { assert.equal(checkPost({ ...good, card: ["2026-12-20-g-1.png", "2026-12-20-g-2.png"] }, { day: "2026-12-20" }).ok, true); assert.equal(checkPost({ ...good, card: "x.pdf" }, { day: "2026-12-20" }).ok, false); });
 
-import { igCaption, igImageNames, igImageUrls, pickForIg, igSlotBudget, imagesReady, postIg, IG_HOST } from "../scripts/ig-publish.mjs";
+import { igCaption, igImageNames, igImageUrls, pickForIg, igSlotBudget, imagesReady, postIg, connect, IG_HOST, FB_HOST } from "../scripts/ig-publish.mjs";
 {
   const base = { ...good, id: "2026-12-20-g", platforms: ["x", "threads", "ig"], egovId: "1", threadsTag: "パブリックコメント" };
   const d = { updated: "2026-12-20", posts: [base, { ...base, id: "2026-12-20-h", egovId: "2" }, { ...base, id: "t-only", egovId: "3", platforms: ["threads"] }] };
@@ -130,5 +130,38 @@ import { igCaption, igImageNames, igImageUrls, pickForIg, igSlotBudget, imagesRe
     const { f } = fake();
     const a = await imagesReady([`${B}/ig/2026-12-20/a.jpg`], f), b = await imagesReady([`${B}/ig/2026-12-20/missing.jpg`], f), c = await imagesReady([`${B}/x.png`], f);
     t("ig: images must already be public JPEGs", () => { assert.equal(a, ""); assert.match(b, /まだ公開置き場にない/); assert.match(c, /JPEGでない/); });
+  })();
+  // connect(): which kind of key, which host. Fake Meta answers keyed by URL pattern.
+  const meta = (routes) => { const seen = []; const f = async (url) => { seen.push(url); for (const [re, body] of routes) if (re.test(url)) return { json: async () => body }; return { json: async () => ({ error: { message: "Invalid OAuth access token" } }) }; }; return { f, seen }; };
+  await (async () => {
+    const { f } = meta([[/graph\.instagram\.com\/v26\.0\/me\?/, { user_id: "178", username: "kasumi_watch", account_type: "Business" }]]);
+    const c = await connect("TKN", { f });
+    t("ig: an Instagram Login key uses graph.instagram.com", () => { assert.equal(c.host, IG_HOST); assert.equal(c.id, "178"); assert.equal(c.kind, "instagram"); });
+    const bad = await connect("TKN", { f, uid: "999" });
+    t("ig: IG_USER_ID that does not match an Instagram Login key is refused", () => assert.match(bad.error, /does not match/));
+  })();
+  await (async () => {
+    const { f, seen } = meta([[/assigned_instagram_accounts/, { data: [{ id: "1784", username: "kasumi_watch" }] }]]);
+    const c = await connect("TKN", { f });
+    t("ig: a Unified login key finds its one account and uses graph.facebook.com", () => { assert.equal(c.host, FB_HOST); assert.equal(c.id, "1784"); assert.equal(c.kind, "facebook"); assert.ok(seen.every((u) => !/TKN/.test(u.split("access_token=")[0]))); });
+  })();
+  await (async () => {
+    const { f } = meta([[/assigned_instagram_accounts/, { data: [{ id: "1", username: "a" }, { id: "2", username: "b" }] }], [/graph\.facebook\.com\/v26\.0\/2\?/, { id: "2", username: "b" }]]);
+    const many = await connect("TKN", { f });
+    t("ig: a key that reaches several accounts asks for IG_USER_ID", () => assert.match(many.error, /set IG_USER_ID/));
+    const one = await connect("TKN", { f, uid: "2" });
+    t("ig: IG_USER_ID picks the account on graph.facebook.com", () => { assert.equal(one.id, "2"); assert.equal(one.host, FB_HOST); });
+  })();
+  await (async () => {
+    const { f } = meta([[/instagram_business_account/, { instagram_business_account: { id: "55", username: "kasumi_watch" } }]]);
+    const c = await connect("TKN", { f });
+    t("ig: a Facebook-login Page key finds the linked account", () => { assert.equal(c.id, "55"); assert.equal(c.host, FB_HOST); });
+    const none = await connect("TKN", { f: meta([]).f });
+    t("ig: a key that works nowhere is an error, not a guess", () => assert.ok(none.error));
+  })();
+  await (async () => {
+    const { f, calls } = fake();
+    await postIg({ urls: ["u1.jpg"], caption: "cap" }, { ...opts(f), host: FB_HOST });
+    t("ig: posting follows the host the key belongs to", () => assert.ok(calls.filter((c) => c.method === "POST").every((c) => c.url.startsWith(FB_HOST))));
   })();
 }

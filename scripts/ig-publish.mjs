@@ -1,10 +1,16 @@
 // Instagram publisher (2026-12-12, Ken: "自動化を進めて", about one image post a day).
-// Uses Meta's free official API (Instagram API with Instagram Login, host graph.instagram.com):
-// create a container with a public JPEG URL, wait until it is FINISHED, then media_publish.
+// Uses Meta's free official API: create a container with a public JPEG URL, wait until it is FINISHED, then media_publish.
+// Two kinds of key work (Meta "Content Publishing" requirements table, read 2026-12-12):
+//   - Instagram Login (Instagram User token)            -> host graph.instagram.com, account id from /me
+//   - Unified login (Business Integration System User token, the dashboard's recommended setup) or
+//     Facebook login (Page token)                       -> host graph.facebook.com, account id from IG_USER_ID,
+//     /me/assigned_instagram_accounts (Unified) or the Page's instagram_business_account (Facebook login)
+// connect() tries them in that order and the rest of the code uses whatever host it found.
 // One image = single post; 2-10 images = carousel (counts as one post; Meta caps 100 API posts / 24 h).
 // Posts for real only when ALL of these hold:
 //   1. called with --live AND env IG_AUTOPUBLISH=true (repository variable that only Ken sets),
-//   2. IG_TOKEN is set (repository secret Ken adds; IG_USER_ID is optional and only cross-checked),
+//   2. IG_TOKEN is set (repository secret Ken adds) and connect() finds exactly one Instagram account for it
+//      (IG_USER_ID, a repository variable or secret, picks the account when the key can reach several),
 //   3. the draft lists "ig" in platforms and passes scripts/qa.mjs (compliance guide included) with no errors,
 //   4. the caption fits Instagram (2,200 characters, 30 hashtags) and passes the same word checks,
 //   5. every image already sits in the public image store (kenmorowork/kasumi-watch-media) as a JPEG,
@@ -19,6 +25,7 @@ import { BANNED, COMPLIANCE } from "./post-rules.mjs";
 import { mergeDrafts } from "./publish.mjs";
 
 export const IG_HOST = "https://graph.instagram.com/v26.0";
+export const FB_HOST = "https://graph.facebook.com/v26.0";
 export const IG_CAPTION_MAX = 2200;
 export const IG_TAG_MAX = 30;
 export const IG_CAROUSEL_MAX = 10;
@@ -87,12 +94,12 @@ export async function imagesReady(urls, f = fetch) {
 
 // One post: containers (one per image, plus the carousel), wait for FINISHED, publish.
 // Meta: check status_code about once a minute for up to 5 minutes; images are usually ready at once.
-export async function postIg({ urls, caption, alt }, { uid, tok, f = fetch, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), waitMs = 30000 } = {}) {
-  const post = async (path, params) => (await f(`${IG_HOST}/${path}`, { method: "POST", body: new URLSearchParams({ ...params, access_token: tok }) })).json();
+export async function postIg({ urls, caption, alt }, { uid, tok, host = IG_HOST, f = fetch, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), waitMs = 30000 } = {}) {
+  const post = async (path, params) => (await f(`${host}/${path}`, { method: "POST", body: new URLSearchParams({ ...params, access_token: tok }) })).json();
   const ready = async (id) => {
     for (let i = 0; i < 10; i++) {
       await sleep(i ? waitMs : 5000);
-      const s = await (await f(`${IG_HOST}/${id}?fields=status_code&access_token=${encodeURIComponent(tok)}`)).json();
+      const s = await (await f(`${host}/${id}?fields=status_code&access_token=${encodeURIComponent(tok)}`)).json();
       if (s.status_code === "FINISHED") return "";
       if (s.status_code === "ERROR" || s.status_code === "EXPIRED") return `container ${s.status_code}`;
     }
@@ -122,10 +129,34 @@ export async function postIg({ urls, caption, alt }, { uid, tok, f = fetch, slee
   return r.id ? `posted ${r.id}` : err(r);
 }
 
-// The Instagram account id behind the key (Meta: GET /me?fields=user_id,username).
+// Which account and host the key belongs to. Never returns or logs the key.
+// Returns { host, id, username, kind } or { error }. kind: "instagram" (60-day key, refreshable) or "facebook"
+// (Unified login system-user key or Facebook-login Page key; no refresh call, expiry set in Meta's configuration).
+export async function connect(tok, { uid = "", f = fetch } = {}) {
+  const get = async (url) => { try { return await (await f(`${url}${url.includes("?") ? "&" : "?"}access_token=${encodeURIComponent(tok)}`)).json(); } catch (e) { return { error: { message: e.message } }; } };
+  const me = await get(`${IG_HOST}/me?fields=user_id,username,account_type`);
+  if (me.user_id) {
+    if (uid && uid !== String(me.user_id)) return { error: `IG_USER_ID does not match the key (the key belongs to @${me.username})` };
+    return { host: IG_HOST, id: String(me.user_id), username: me.username, accountType: me.account_type, kind: "instagram" };
+  }
+  if (uid) {
+    const a = await get(`${FB_HOST}/${uid}?fields=id,username`);
+    if (a.id) return { host: FB_HOST, id: String(a.id), username: a.username, kind: "facebook" };
+    return { error: String(a.error?.message || me.error?.message || "key check failed").slice(0, 160) };
+  }
+  const list = await get(`${FB_HOST}/me/assigned_instagram_accounts?fields=id,username`);
+  const accts = Array.isArray(list.data) ? list.data.filter((x) => x && x.id) : [];
+  if (accts.length === 1) return { host: FB_HOST, id: String(accts[0].id), username: accts[0].username, kind: "facebook" };
+  if (accts.length > 1) return { error: `the key reaches ${accts.length} Instagram accounts (${accts.map((x) => "@" + x.username).join(", ")}); set IG_USER_ID` };
+  const page = await get(`${FB_HOST}/me?fields=instagram_business_account{id,username}`);
+  const ib = page.instagram_business_account;
+  if (ib?.id) return { host: FB_HOST, id: String(ib.id), username: ib.username, kind: "facebook" };
+  return { error: String(me.error?.message || list.error?.message || "key check failed").slice(0, 160) };
+}
+// Kept for older callers: the account behind the key, either kind.
 export async function whoAmI(tok, f = fetch) {
-  const me = await (await f(`${IG_HOST}/me?fields=user_id,username,account_type&access_token=${encodeURIComponent(tok)}`)).json();
-  return me.user_id ? { id: String(me.user_id), username: me.username, accountType: me.account_type } : { error: String(me.error?.message || "key check failed").slice(0, 160) };
+  const c = await connect(tok, { f });
+  return c.error ? c : { id: c.id, username: c.username, accountType: c.accountType || c.kind, host: c.host, kind: c.kind };
 }
 
 async function main() {
@@ -148,18 +179,17 @@ async function main() {
   if (!max) return 0;
   const { picked, held } = pickForIg(d, { log, quiet, today, max });
   for (const h of held) console.log(`HOLD ${h.id}: ${h.why}`);
-  let uid;
+  let acct;
   if (live && picked.length) {
-    const me = await whoAmI(env.IG_TOKEN);
-    if (me.error) { console.log(`ig-publish: the Instagram key did not work (${me.error}), nothing posted`); return 2; }
-    if (env.IG_USER_ID && env.IG_USER_ID !== me.id) { console.log(`ig-publish: IG_USER_ID does not match the key (@${me.username}), nothing posted`); return 2; }
-    uid = me.id;
+    acct = await connect(env.IG_TOKEN, { uid: env.IG_USER_ID || "" });
+    if (acct.error) { console.log(`ig-publish: the Instagram key did not work (${acct.error}), nothing posted`); return 2; }
+    console.log(`ig-publish: posting as @${acct.username} via ${acct.host.split("/")[2]}`);
   }
   let failed = 0;
   for (const x of picked) {
     const notReady = await imagesReady(x.igUrls);
     if (notReady) { console.log(`HOLD ${x.id}: ${notReady}`); continue; }
-    const result = live ? await postIg({ urls: x.igUrls, caption: x.igText, alt: x.card?.title || x.title }, { uid, tok: env.IG_TOKEN }) : "dry-run";
+    const result = live ? await postIg({ urls: x.igUrls, caption: x.igText, alt: x.card?.title || x.title }, { uid: acct.id, host: acct.host, tok: env.IG_TOKEN }) : "dry-run";
     if (/^error/.test(result)) failed++;
     console.log(`${x.id} ${x.type} ig (${x.igUrls.length} image${x.igUrls.length > 1 ? "s" : ""}): ${result}`);
     if (live) appendFileSync(logFile, JSON.stringify({ at: new Date().toISOString(), platform: "ig", id: x.id, key: key(x), images: x.igUrls.length, result }) + "\n");

@@ -36,7 +36,7 @@ jobs:
         id: key
         env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
-          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID || vars.IG_USER_ID }}
         run: node scripts/ig-token.mjs ${{ github.event_name == 'workflow_dispatch' && '--check' || '' }}
         continue-on-error: true
       - name: Post today's Instagram draft
@@ -46,7 +46,7 @@ jobs:
           IG_AUTOPUBLISH: ${{ vars.IG_AUTOPUBLISH }}
           IG_DAILY_MAX: ${{ vars.IG_DAILY_MAX }}
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
-          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID || vars.IG_USER_ID }}
         run: node scripts/ig-publish.mjs --live
         continue-on-error: true
       - name: Save the log
