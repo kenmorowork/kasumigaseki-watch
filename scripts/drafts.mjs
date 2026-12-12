@@ -1,0 +1,82 @@
+// Backup daily drafts, made from data/releases.json with no outside calls.
+// Muse makes the main drafts at 07:30 JST in the X One-Button Post space. This file is the fallback
+// so a day never goes without drafts, and the input a future auto-publisher would read.
+// Writes data/drafts/<JST date>.json in the same shape as Muse's drafts_<date>.json. Posts nothing.
+//   node scripts/drafts.mjs [--date YYYY-MM-DD]
+import { existsSync, mkdirSync } from "node:fs";
+import { readJSON, writeJSON, p, jstParts, egovId } from "./lib.mjs";
+import { xLength, shortTitle, md, daysBetween, X_MAX } from "./post-rules.mjs";
+
+const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
+const today = arg("--date") || jstParts(new Date()).date;
+const db = readJSON("data/releases.json");
+mkdirSync(p("data/drafts"), { recursive: true });
+const usedFile = "data/drafts/used.json";
+const used = existsSync(p(usedFile)) ? readJSON(usedFile) : {};   // e-Gov id -> first date drafted
+
+const office = (r) => r["部局"] || (r["発表元"] !== "e-Gov" ? r["発表元"] : "") || "";
+const dlDate = (r) => {
+  // "2027-01-04 00:00" closes at the end of 1/3.
+  const [d, t] = r["意見募集締切"].split(" ");
+  if (t !== "00:00") return d;
+  return new Date(new Date(d + "T00:00:00+09:00").getTime() - 864e5).toLocaleDateString("sv-SE", { timeZone: "Asia/Tokyo" });
+};
+const open = db.releases
+  .filter((r) => r["種類"] === "意見募集" && r["意見募集締切"] && egovId(r["出典URL"]) && r["状態"] !== "非掲載")
+  .map((r) => ({ r, id: egovId(r["出典URL"]), dl: dlDate(r), left: daysBetween(today, dlDate(r)) }))
+  .filter((x) => x.left >= 0)
+  .sort((a, b) => a.dl.localeCompare(b.dl));
+
+// One post per consultation: body + action + official link, fitted to X's 280.
+function pcPost(x, type, n) {
+  const org = office(x.r);
+  const when = md(x.dl);
+  const action = `やること：${when}まで、ここから意見を出せます`;
+  const actionShort = `やること：${when}まで、e-Govから意見を出せます`;
+  const lead = type === "R3" ? `締切まであと3日です。` : "";
+  let t = shortTitle(x.r["見出し"]);
+  const make = (tt) => `【${org}】${lead}「${tt}」について、意見を募集しています。誰でもe-Govから出せます（名前は任意）。`;
+  let body = make(t);
+  while (xLength(`${body}\n${actionShort}\n${x.r["出典URL"]}`) > X_MAX && t.length > 12) { t = t.slice(0, -2); body = make(t + "…"); }
+  if (t !== shortTitle(x.r["見出し"])) body = make(t + "…");
+  return {
+    id: `${today}-auto-${n}`, type, org, topic: x.r["テーマ"] || "意見募集",
+    title: shortTitle(x.r["見出し"]), deadline: x.dl, egovId: x.id,
+    body, action, actionShort, link: x.r["出典URL"],
+    platforms: type === "T1" ? ["x", "threads"] : ["x", "threads", "ig"],
+    threadsTag: "パブリックコメント",
+    ...(type === "T1" ? {} : { card: { kind: type === "R3" ? "I1" : type, org, title: shortTitle(x.r["見出し"]), deadline: `${x.dl.slice(0, 4)}年${md(x.dl)}`, q: [`意見は${when}まで、`, "e-Govから誰でも出せます"], src: `出所：e-Govパブリック・コメント（${x.r["掲載日"].replace(/-/g, "/")}）` } }),
+    origin: "backup-auto", status: "needs_qa",
+  };
+}
+
+const posts = [];
+let n = 1;
+// R3: consultations drafted before whose deadline is 3 days away.
+for (const x of open.filter((x) => x.left === 3 && used[x.id])) posts.push(pcPost(x, "R3", n++));
+// I1 and T1: nearest deadlines at least 4 days away that were not drafted yet.
+// Prefer rows whose office is known and that touch daily life; system-spec notices go last.
+const score = (x) => (office(x.r) ? 2 : -5) + (x.r["テーマ"] ? 1 : 0) + (x.r["対象"] ? 1 : 0) - (/システム|機能要件|様式|細目/.test(x.r["見出し"]) ? 2 : 0);
+const fresh = open.filter((x) => x.left >= 4 && !used[x.id] && office(x.r)).sort((a, b) => score(b) - score(a) || a.dl.localeCompare(b.dl));
+if (fresh[0]) posts.push(pcPost(fresh[0], "I1", n++));
+if (fresh[1]) posts.push(pcPost(fresh[1], "T1", n++));
+// Sunday: I4 list of the coming week's deadlines (one text post, carousel cards are drawn elsewhere).
+const wd = new Date(today + "T12:00:00+09:00").getUTCDay();
+if (wd === 0) {
+  const week = open.filter((x) => x.left >= 1 && x.left <= 8);
+  if (week.length) {
+    const lines = week.slice(0, 5).map((x) => `・${md(x.dl)} ${office(x.r) || "所管省庁"}`);
+    posts.push({ id: `${today}-auto-${n++}`, type: "I4", org: "e-Gov", topic: "意見募集", title: "来週締切の意見募集",
+      body: `【今週の締切】国が意見を募集している案のうち、来週締切は${week.length}件です。\n${lines.join("\n")}`,
+      action: "やること：一覧から、ここで意見を出せます", actionShort: "やること：一覧から、e-Govで意見を出せます",
+      link: "https://public-comment.e-gov.go.jp/pcm/list", platforms: ["x", "threads", "ig"], origin: "backup-auto", status: "needs_qa" });
+  }
+}
+for (const x of posts) if (x.egovId && !used[x.egovId]) used[x.egovId] = today;
+
+const out = { account: "kasumi_watch", updated: today, origin: "backup-auto (scripts/drafts.mjs)",
+  note: "予備の下書き。Museの07:30の下書きが本線。何も投稿しない。数字は data/releases.json（e-Govから自動取得）のみ。",
+  posts, sitePublic: false };
+writeJSON(`data/drafts/${today}.json`, out);
+writeJSON(usedFile, used);
+console.log(`drafts ${today}: ${posts.map((x) => x.type).join(", ") || "none"}`);

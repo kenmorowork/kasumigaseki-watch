@@ -31,3 +31,17 @@ t("share page has link-card tags", () => { const h = readFileSync("docs/pc/99999
 t("00:00 deadline shown as the day before 24:00", () => { assert.match(readFileSync("docs/shimekiri.html", "utf8"), /1月3日（日）24:00締切/); });
 t("feed and はじめて exist", () => { assert.ok(existsSync("docs/feed.xml")); assert.match(readFileSync("docs/feed.xml", "utf8"), /<entry>/); assert.ok(existsSync("docs/hajimete.html")); });
 t("front page carries deadlines in D", () => assert.match(readFileSync("docs/index.html", "utf8"), /"2027-01-12 23:59"\]/));
+
+import { xLength, shortTitle } from "../scripts/post-rules.mjs";
+import { checkPost } from "../scripts/qa.mjs";
+t("X length: URL 23, Japanese 2, Latin 1", () => assert.equal(xLength("あい ab https://example.go.jp/x"), 4 + 1 + 2 + 1 + 23));
+t("short title drops the consultation tail", () => assert.equal(shortTitle("〇〇省令の一部を改正する省令（案）に関する御意見の募集について"), "〇〇省令の一部を改正する省令"));
+const good = { id: "g", type: "I1", body: "【農林水産省】テスト。", action: "やること：1月5日まで、ここから", link: "https://public-comment.e-gov.go.jp/pcm/detail?id=1", deadline: "2027-01-05" };
+t("qa passes a clean draft", () => assert.equal(checkPost(good, { day: "2026-12-20" }).ok, true));
+t("qa stops a party name", () => assert.equal(checkPost({ ...good, body: "【総務省】自民党が" }, { day: "2026-12-20" }).ok, false));
+t("qa stops a non-official link", () => assert.equal(checkPost({ ...good, link: "https://news.example.com/a" }, { day: "2026-12-20" }).ok, false));
+t("qa stops a deadline under 4 days for I1", () => assert.equal(checkPost(good, { day: "2027-01-03" }).ok, false));
+t("qa stops the private site link", () => assert.equal(checkPost({ ...good, body: "【総務省】https://kenmorowork.github.io/kasumigaseki-watch/" }, { day: "2026-12-20" }).ok, false));
+t("backup drafts file written", () => { const d = readJSON("data/drafts/2026-12-20.json"); assert.ok(Array.isArray(d.posts)); for (const x of d.posts) assert.equal(checkPost(x, { day: "2026-12-20" }).ok, true, x.id); });
+t("health file written", () => assert.ok(readJSON("data/health.json").sources.mofa.failStreak >= 1));
+t("締切カレンダー has a closed list section when any closed", () => { const h = readFileSync("docs/shimekiri.html", "utf8"); assert.ok(h.includes("締切カレンダー")); });

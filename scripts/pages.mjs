@@ -34,6 +34,10 @@ const open = egov.filter((r) => r["意見募集締切"] && dlParts(r["意見募�
 // No deadline yet: e-Gov rows less than 30 days old, and consultations run on a ministry's own site.
 const since30 = new Date(new Date(today + "T00:00:00+09:00").getTime() - 30 * 864e5).toLocaleDateString("sv-SE", { timeZone: "Asia/Tokyo" });
 const unknown = PC.filter((r) => !r["意見募集締切"] && r["掲載日"] >= since30);
+// Closed in the last 14 days: kept in their own list so nobody tries to send to a closed one.
+const since14 = new Date(now.getTime() - 14 * 864e5);
+const closed = egov.filter((r) => r["意見募集締切"] && dlParts(r["意見募集締切"]).at <= now && dlParts(r["意見募集締切"]).at > since14)
+  .sort((a, b) => b["意見募集締切"].localeCompare(a["意見募集締切"]));
 
 const CSS = `:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1520);--ink:light-dark(#14233d,#e8edf5);--mute:light-dark(#5b6575,#9aa6b8);--line:light-dark(#e1e5eb,#27313f);--panel:light-dark(#f3f6f8,#161f2c);--teal:light-dark(#0f7c7a,#4fc7c2);--red:light-dark(#c8361d,#ff7a62);--navy:light-dark(#14233d,#0a111b)}
 *{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}a{color:var(--teal)}
@@ -109,6 +113,7 @@ const pcPath = (r) => `pc/${egovId(r["出典URL"])}.html`;
 <h2>締切が近い順</h2>
 ${groups.map((g) => `<div class="day" data-dl="${g.at.getTime()}"><h3>${esc(g.k)}締切 <span class="left${daysLeft(g.at) <= 7 ? " soon" : ""}">あと${daysLeft(g.at)}日</span></h3>${g.rows.map(row).join("")}</div>`).join("") || `<p class="sub">いま締切を確認できた受付中の案はありません。</p>`}
 ${unknown.length ? `<h2 style="margin-top:28px">締切を確認中</h2><p class="sub">掲載から30日以内で、締切をまだ読み取れていない案です。案件ページで締切を確かめてください。</p>${unknown.map((r) => `<div class="row"><div>${esc(r["見出し"])}<small>${esc(office(r))}・${md(r["掲載日"])}掲載</small></div><div class="acts"><a class="btn s" href="${esc(r["出典URL"])}">案件ページ ↗</a></div></div>`).join("")}` : ""}
+${closed.length ? `<h2 style="margin-top:28px">最近、受付が終わった案</h2><p class="sub">締切から14日以内の案です。もう意見は出せません。結果と「意見に対する考え方」は、決まった後にe-Govで公示されます。</p>${closed.map((r) => `<div class="row ended"><div>${esc(r["見出し"])}<small>${esc(office(r))}・${dlParts(r["意見募集締切"]).label}に受付終了</small></div><div class="acts"><a class="btn s" href="${pcPath(r)}">くわしく</a></div></div>`).join("")}` : ""}
 </div></section>
 ${FOOT("")}${LIVE}</body></html>\n`;
   writeFileSync(p("docs/shimekiri.html"), html);
@@ -202,4 +207,4 @@ ${rows.map((r) => `<entry><title>${xe(`【${r["種類"]}】${r["見出し"]}`)}<
   writeFileSync(p("docs/feed.xml"), xml);
 }
 
-console.log(`pages: shimekiri ${open.length} open (+${unknown.length} unknown), pc pages ${pcCount}, hajimete, feed`);
+console.log(`pages: shimekiri ${open.length} open (+${unknown.length} unknown, ${closed.length} closed in 14 days), pc pages ${pcCount}, hajimete, feed`);

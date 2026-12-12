@@ -9,5 +9,7 @@ cd "$tmp"
 node scripts/collect.mjs --fixtures
 node scripts/build.mjs
 node scripts/pages.mjs
+node scripts/health.mjs
+node scripts/drafts.mjs --date 2026-12-20
 node test/check.mjs
 echo "scratch: $tmp"

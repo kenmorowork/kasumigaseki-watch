@@ -1,0 +1,61 @@
+{
+ "account": "kasumi_watch",
+ "updated": "2026-12-12",
+ "origin": "backup-auto (scripts/drafts.mjs)",
+ "note": "予備の下書き。Museの07:30の下書きが本線。何も投稿しない。数字は data/releases.json（e-Govから自動取得）のみ。",
+ "posts": [
+  {
+   "id": "2026-12-12-auto-1",
+   "type": "I1",
+   "org": "農林水産省",
+   "topic": "食と安全",
+   "title": "植物防疫法施行規則の一部を改正する省令案（台湾産マンゴウ等の生果実の輸入解禁関係）等",
+   "deadline": "2026-12-30",
+   "egovId": "550004449",
+   "body": "【農林水産省】「植物防疫法施行規則の一部を改正する省令案（台湾産マンゴウ等の生果実の輸入解禁関係）等」について、意見を募集しています。誰でもe-Govから出せます（名前は任意）。",
+   "action": "やること：12月30日まで、ここから意見を出せます",
+   "actionShort": "やること：12月30日まで、e-Govから意見を出せます",
+   "link": "https://public-comment.e-gov.go.jp/servlet/Public?CLASSNAME=PCMMSTDETAIL&id=550004449&Mode=0",
+   "platforms": [
+    "x",
+    "threads",
+    "ig"
+   ],
+   "threadsTag": "パブリックコメント",
+   "card": {
+    "kind": "I1",
+    "org": "農林水産省",
+    "title": "植物防疫法施行規則の一部を改正する省令案（台湾産マンゴウ等の生果実の輸入解禁関係）等",
+    "deadline": "2026年12月30日",
+    "q": [
+     "意見は12月30日まで、",
+     "e-Govから誰でも出せます"
+    ],
+    "src": "出所：e-Govパブリック・コメント（2026/12/01）"
+   },
+   "origin": "backup-auto",
+   "status": "needs_qa"
+  },
+  {
+   "id": "2026-12-12-auto-2",
+   "type": "T1",
+   "org": "食品安全委員会",
+   "topic": "食と安全",
+   "title": "トルクロホスメチルに係る食品健康影響評価に関する審議結果",
+   "deadline": "2026-12-31",
+   "egovId": "095260980",
+   "body": "【食品安全委員会】「トルクロホスメチルに係る食品健康影響評価に関する審議結果」について、意見を募集しています。誰でもe-Govから出せます（名前は任意）。",
+   "action": "やること：12月31日まで、ここから意見を出せます",
+   "actionShort": "やること：12月31日まで、e-Govから意見を出せます",
+   "link": "https://public-comment.e-gov.go.jp/servlet/Public?CLASSNAME=PCMMSTDETAIL&id=095260980&Mode=0",
+   "platforms": [
+    "x",
+    "threads"
+   ],
+   "threadsTag": "パブリックコメント",
+   "origin": "backup-auto",
+   "status": "needs_qa"
+  }
+ ],
+ "sitePublic": false
+}

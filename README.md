@@ -9,6 +9,13 @@
 4. `scripts/sync-sheet.mjs` が直近3日分をスプレッドシート「霞が関ウォッチ サイトDB」に送る。シート側（`apps-script/Code.gs`）が重複を除いて追記する。
 5. `.github/workflows/hourly.yml` が毎朝7時（日本時間）にこれを実行し、データをコミットする。
 
+## 自動運転のための部品（2026-12-12 追加、どれも投稿はしない）
+- `scripts/health.mjs`：情報源ごとに「何日続けて取れていないか」を `data/health.json` に残す。2日続いたら alerts に出る。
+- `scripts/drafts.mjs`：`data/releases.json` から予備の下書き（I1・T1、締切3日前のR3、日曜のI4）を `data/drafts/<日付>.json` に作る。Museの07:30の下書きが本線で、これは控え。
+- `scripts/qa.mjs`：下書きの検査。Xの文字数（280）、公式（go.jp）リンク、締切がe-Govの記録と合うか、締切までの日数、推奨の言葉・政党名、非公開サイトへのリンク。Museの drafts_<日付>.json もそのまま検査できる（`node scripts/qa.mjs ファイル…`）。結果は `data/qa/<日付>.json`。
+- `scripts/publish.mjs`：投稿役。ふだんは何も投稿しない（試し出力だけ）。リポジトリ変数 `AUTOPUBLISH=true`、各SNSの鍵、検査の合格がそろったときだけ投稿する。Threadsは公式API（無料）。XはAPIが有料（リンクつき1本約0.2ドル）のため自動投稿せず、Kenが押すリンクだけを作る。Instagramは公開の画像URLが要るので未接続。
+- 毎朝のワークフローは health → drafts → qa まで動かす。publish はまだワークフローに入れていない（Kenの承認待ち）。
+
 ## 公開について
 公開（GitHub Pages）は、リポジトリ変数 `PUBLISH` を `true` にしたときだけ動く。それまではどこにも公開されない。
 

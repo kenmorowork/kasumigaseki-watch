@@ -36,6 +36,9 @@ jobs:
         run: node scripts/collect.mjs
       - name: Build page
         run: node scripts/build.mjs && node scripts/pages.mjs
+      - name: Source health, backup drafts, draft checks (posts nothing)
+        run: node scripts/health.mjs && node scripts/drafts.mjs && node scripts/qa.mjs
+        continue-on-error: true
       - name: Write new rows to the database sheet
         env:
           SHEET_WEBAPP_URL: ${{ secrets.SHEET_WEBAPP_URL }}

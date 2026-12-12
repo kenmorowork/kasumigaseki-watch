@@ -1,0 +1,107 @@
+{
+ "checked": "2026-12-11T23:08:05.168Z",
+ "sources": {
+  "cao": {
+   "org": "内閣府",
+   "ok": true,
+   "failStreak": 0,
+   "lastError": "",
+   "lastOk": "2026-12-11T23:08:05.168Z"
+  },
+  "mic": {
+   "org": "総務省",
+   "ok": true,
+   "failStreak": 0,
+   "lastError": "",
+   "lastOk": "2026-12-11T23:08:05.168Z"
+  },
+  "mhlw": {
+   "org": "厚生労働省",
+   "ok": false,
+   "failStreak": 2,
+   "lastError": "項目が0件（ページの作りが変わったか、取得を拒否された可能性）",
+   "lastOk": "2026-12-09T23:12:52.007Z"
+  },
+  "mlit": {
+   "org": "国土交通省",
+   "ok": true,
+   "failStreak": 0,
+   "lastError": "",
+   "lastOk": "2026-12-11T23:08:05.168Z"
+  },
+  "digi": {
+   "org": "デジタル庁",
+   "ok": true,
+   "failStreak": 0,
+   "lastError": "",
+   "lastOk": "2026-12-11T23:08:05.168Z"
+  },
+  "maff": {
+   "org": "農林水産省",
+   "ok": true,
+   "failStreak": 0,
+   "lastError": "",
+   "lastOk": "2026-12-11T23:08:05.168Z"
+  },
+  "fsa": {
+   "org": "金融庁",
+   "ok": true,
+   "failStreak": 0,
+   "lastError": "",
+   "lastOk": "2026-12-11T23:08:05.168Z"
+  },
+  "pcm": {
+   "org": "e-Gov",
+   "ok": true,
+   "failStreak": 0,
+   "lastError": "",
+   "lastOk": "2026-12-11T23:08:05.168Z"
+  },
+  "mofa": {
+   "org": "外務省",
+   "ok": false,
+   "failStreak": 12,
+   "lastError": "HTTP 403",
+   "lastOk": ""
+  },
+  "env": {
+   "org": "環境省",
+   "ok": true,
+   "failStreak": 0,
+   "lastError": "",
+   "lastOk": "2026-12-11T23:08:05.168Z"
+  },
+  "mext": {
+   "org": "文部科学省",
+   "ok": true,
+   "failStreak": 0,
+   "lastError": "",
+   "lastOk": "2026-12-11T23:08:05.168Z"
+  },
+  "caa": {
+   "org": "消費者庁",
+   "ok": true,
+   "failStreak": 0,
+   "lastError": "",
+   "lastOk": "2026-12-11T23:08:05.168Z"
+  },
+  "shu": {
+   "org": "衆議院",
+   "ok": true,
+   "failStreak": 0,
+   "lastError": "",
+   "lastOk": "2026-12-11T23:08:05.168Z"
+  },
+  "kanpo": {
+   "org": "官報",
+   "ok": true,
+   "failStreak": 0,
+   "lastError": "",
+   "lastOk": "2026-12-11T23:08:05.168Z"
+  }
+ },
+ "alerts": [
+  "厚生労働省：2回続けて取得できていない（項目が0件（ページの作りが変わったか、取得を拒否された可能性））",
+  "外務省：12回続けて取得できていない（HTTP 403）"
+ ]
+}
