@@ -35,6 +35,15 @@
   2. リポジトリ変数 `IG_AUTOPUBLISH` = `true`（Threadsの `AUTOPUBLISH` とは別。止めたいときは `false`）
   - `IG_USER_ID`（変数かシークレット）は任意。キーが複数のアカウントに届くときはこれでどれか決める。
 
+### Unified login でキーを作る（2026-12-12、Kenのアプリはこれしか選べない）
+Metaの画面に「Generate token」ボタンはなく、キー（SUAT、期限なし）はログインで受け取る1回きりのコードと交換して作る。
+1. App Dashboard → Instagram API → API setup with Unified login → Create new configuration。資産は Instagram の @kasumi_watch だけ（広告アカウントは入れない）。できた configuration ID を控える。
+2. Facebook Login for Business の設定で、Valid OAuth Redirect URIs に `https://www.facebook.com/connect/login_success.html` を入れる。
+3. ブラウザで `https://www.facebook.com/v26.0/dialog/oauth?client_id=<アプリID>&redirect_uri=https://www.facebook.com/connect/login_success.html&config_id=<configuration ID>&response_type=code&override_default_response_type=true` を開いて許可する。移った先のアドレスの `code=` の後ろ（`#_=_` の手前まで）がコード。数分で切れる。
+4. すぐに `https://graph.facebook.com/v26.0/oauth/access_token?client_id=<アプリID>&redirect_uri=https://www.facebook.com/connect/login_success.html&client_secret=<アプリシークレット>&code=<コード>` を開く。出てきた `access_token` をシークレット `IG_TOKEN` に入れる。
+- コード、アプリシークレット、キーはチャットに貼らない。キーはGitHubのシークレットにだけ入れる。
+- コードが使うのは instagram_basic と instagram_content_publish だけ。ads 系の権限は広告アカウントを入れなければ何にも届かない。
+
 ## コンプライアンス（2026-12-12 追加）
 Kenさんの「SNS運用コンプライアンス・リスク管理ガイド」（Drive の JP Politics フォルダ）を毎朝の下書きチェック（scripts/qa.mjs）に入れた。
 機械で見られるものは `scripts/post-rules.mjs` の COMPLIANCE にあり、どれかに当たった投稿は自動投稿されず、人が見る：
