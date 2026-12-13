@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-12T23:02:09.788Z",
+ "checked": "2026-12-13T23:04:38.501Z",
  "sources": [
   {
    "id": "cao",
@@ -17,8 +17,8 @@
    "type": "rss",
    "url": "https://www.soumu.go.jp/news.rdf",
    "ok": true,
-   "found": 4,
-   "added": 0,
+   "found": 5,
+   "added": 1,
    "error": ""
   },
   {
@@ -58,7 +58,7 @@
    "url": "https://www.maff.go.jp/rss.xml",
    "ok": true,
    "found": 40,
-   "added": 1,
+   "added": 0,
    "error": ""
   },
   {
@@ -140,7 +140,7 @@
    "type": "kanpo",
    "url": "https://www.kanpo.go.jp/index.html",
    "ok": true,
-   "found": 59,
+   "found": 58,
    "added": 0,
    "error": ""
   }
