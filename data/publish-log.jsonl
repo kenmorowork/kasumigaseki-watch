@@ -4,3 +4,5 @@
 {"at":"2026-12-12T16:33:42.948Z","id":"2026-12-13-otc","key":"test-2026-12-13-otc","platform":"threads","result":"posted 18028472696717266","permalink":"https://www.threads.com/@kasumi_watch/post/Dg2vd-ckbA8"}
 {"at": "2026-12-12T16:33:42.948Z", "platform": "threads", "id": "2026-12-13-otc", "key": "495260285", "result": "posted 18028472696717266 (via test-once; guard so the slots don't post this item again)", "permalink": "https://www.threads.com/@kasumi_watch/post/Dg2vd-ckbA8"}
 {"at": "2026-12-12T16:20:37.018Z", "platform": "ig", "id": "2026-12-13-otc", "key": "ig-495260285", "result": "posted 18124495564949544 (via test-once; guard so ig-daily doesn't post this item again)", "permalink": "https://www.instagram.com/p/Dg2uA_7GsY6/"}
+{"at":"2026-12-13T01:20:53.344Z","platform":"threads","id":"2026-12-13-auto-1","key":"155261039","result":"posted 18118932914593402"}
+{"at":"2026-12-13T01:21:27.224Z","platform":"threads","id":"2026-12-13-auto-2","key":"195260085","result":"error: \"Fatal\""}
