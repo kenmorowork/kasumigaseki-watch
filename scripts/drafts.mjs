@@ -39,12 +39,23 @@ function pcPost(x, type, n) {
   let body = make(t);
   while (xLength(`${body}\n${actionShort}\n${x.r["出典URL"]}`) > X_MAX && t.length > 12) { t = t.slice(0, -2); body = make(t + "…"); }
   if (t !== shortTitle(x.r["見出し"])) body = make(t + "…");
-  // Threads gets the full title and the how-to, fitted to its own 500 (tier a).
+  // Threads: the explainer form Ken confirmed on 2026-12-13 (his model: @kokkai_map). Headline with the fact and its
+  // number, 「このニュース、やさしく説明します。」, the likely misunderstanding first, how it works with where each fact
+  // comes from, one point to close (undecided stays undecided), then the action line and the source (added by
+  // threadsParts). Reactions and the other side are left out here: the backup drafts only have e-Gov's own data.
   const [, hhmm] = x.r["意見募集締切"].split(" ");
   const until = `${x.dl.slice(0, 4)}年${when}${hhmm === "00:00" || hhmm === "23:59" ? "中（23:59まで）" : ` ${hhmm}まで`}`;
+  const left = daysBetween(today, x.dl);
+  const head = type === "R3" ? `意見募集の締切まであと${left}日（${when}）` : `意見募集、締切は${when}`;
   let ft = shortTitle(x.r["見出し"]);
-  const makeT = (tt) => `【${org}】${lead}「${tt}」について、国が意見を募集しています。\n\n・締切：${until}\n・出せる人：誰でも（名前は書かなくても出せます）\n・出し方：下のe-Govのページで内容を読み、入力フォームから送れます`;
-  const tail = `\n\n${actionShort}\n${x.r["出典URL"]}\n#パブリックコメント`;
+  const makeT = (tt) => [
+    `【${org}】「${tt}」${/案…?$/.test(tt) ? "" : "の案"}に${head}`,
+    "このニュース、やさしく説明します。",
+    "これは、もう決まった話ではありません。国が案を公開して、誰でも意見を出せるようにしている段階です（パブリックコメント）。",
+    `e-Govによると、意見の締切は${until}です。案の全文と説明資料はe-Govのページで読めます。出すのは入力フォームからで、名前は書かなくても出せます。`,
+    "大切なのは、これがまだ案だということです。集まった意見を見たうえで、最終的な中身が決まります。",
+  ].join("\n\n");
+  const tail = `\n\n${actionShort}\n出典：e-Govパブリック・コメント\n${x.r["出典URL"]}\n#パブリックコメント`;
   let threadsBody = makeT(ft);
   while (threadsLength(threadsBody + tail) > THREADS_MAX && ft.length > 12) { ft = ft.slice(0, -2); threadsBody = makeT(ft + "…"); }
   return {
@@ -52,7 +63,7 @@ function pcPost(x, type, n) {
     title: shortTitle(x.r["見出し"]), deadline: x.dl, egovId: x.id,
     body, threadsBody, action, actionShort, link: x.r["出典URL"],
     platforms: type === "T1" ? ["x", "threads"] : ["x", "threads", "ig"],
-    threadsTag: "パブリックコメント",
+    threadsTag: "パブリックコメント", sourceName: "e-Govパブリック・コメント",
     ...(type === "T1" ? {} : { card: { kind: type === "R3" ? "I1" : type, org, title: shortTitle(x.r["見出し"]), deadline: `${x.dl.slice(0, 4)}年${md(x.dl)}`, q: [`意見は${when}まで、`, "e-Govから誰でも出せます"], src: `出所：e-Govパブリック・コメント（${x.r["掲載日"].replace(/-/g, "/")}）` } }),
     origin: "backup-auto", status: "needs_qa",
   };
@@ -77,7 +88,7 @@ if (wd === 0) {
     const lines = week.slice(0, 5).map((x) => `・${md(x.dl)} ${office(x.r) || "e-Gov掲載"}`);
     // Threads: a chain (tier b). Part 1 is the list, then one part per consultation with its own link.
     const more = week.length > 5 ? `\nほか${week.length - 5}件は一覧で見られます：https://public-comment.e-gov.go.jp/pcm/list` : "";
-    const thread = [`【今週の締切】国が意見を募集している案のうち、来週締切は${week.length}件です。\n${lines.join("\n")}\n\nそれぞれの中身と出し先を、この下に続けます。`,
+    const thread = [`【来週締切の意見募集は${week.length}件、最初は${md(week[0].dl)}】\n\nこのニュース、やさしく説明します。\n\n国は法令などを決める前に、案を公開して誰でも意見を出せるようにしています（パブリックコメント）。e-Govによると、来週締切の案は次の${week.length}件です。\n${lines.join("\n")}\n\nそれぞれの中身と出し先を、この下に続けます。`,
       ...week.slice(0, 5).map((x, i) => `${i + 1}. ${md(x.dl)}締切｜${office(x.r) || "e-Gov掲載"}\n「${cut(shortTitle(x.r["見出し"]), 60)}」\n誰でも、e-Govのこのページから意見を出せます。\n${x.r["出典URL"]}` + (i === Math.min(week.length, 5) - 1 ? more : ""))];
     posts.push({ id: `${today}-auto-${n++}`, type: "I4", org: "e-Gov", topic: "意見募集", title: "来週締切の意見募集",
       body: `【今週の締切】国が意見を募集している案のうち、来週締切は${week.length}件です。\n${lines.join("\n")}`, thread, threadsTag: "パブリックコメント",

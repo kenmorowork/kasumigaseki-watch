@@ -72,7 +72,7 @@ t("compliance: card text is checked too", () => assert.equal(checkPost({ ...good
 t("compliance: phone number is held", () => assert.equal(checkPost({ ...good, body: "【内閣府】問い合わせ 03-1234-5678。" }, { day: "2026-12-20" }).ok, false));
 t("compliance: today's backup drafts still pass", () => { const d = readJSON("data/drafts/2026-12-12.json"); for (const x of d.posts) { const r = checkPost(x, { day: "2026-12-12" }); assert.ok(!r.errors.some((e) => /ガイド/.test(e)), x.id + " " + r.errors.join()); } });
 import { threadsParts, xPostText, threadsLength } from "../scripts/post-rules.mjs";
-t("tiers: X and Threads texts each fit their own limit", () => { const d = readJSON("data/drafts/2026-12-20.json"); for (const x of d.posts) { for (const p of threadsParts(x)) assert.ok(threadsLength(p) <= 500, x.id); } const pc = d.posts.find((x) => x.threadsBody); if (pc) { assert.match(threadsParts(pc)[0], /出せる人/); assert.ok(!/出せる人/.test(xPostText(pc))); } });
+t("tiers: X and Threads texts each fit their own limit", () => { const d = readJSON("data/drafts/2026-12-20.json"); for (const x of d.posts) { for (const p of threadsParts(x)) assert.ok(threadsLength(p) <= 500, x.id); } const pc = d.posts.find((x) => x.threadsBody); if (pc) { assert.match(threadsParts(pc)[0], /このニュース、やさしく説明します。/); assert.ok(!/やさしく説明/.test(xPostText(pc))); } });
 t("tiers: Sunday list becomes a Threads chain with one official link per item", () => { const d = readJSON("data/drafts/2026-12-20.json"); const i4 = d.posts.find((x) => x.type === "I4"); if (!i4) return; assert.ok(i4.thread.length >= 2); for (const p of i4.thread.slice(1)) assert.match(p, /https:\/\/public-comment\.e-gov\.go\.jp/); assert.equal(checkPost(i4, { day: "2026-12-20" }).ok, true, checkPost(i4, { day: "2026-12-20" }).errors.join()); });
 t("tiers: chain part over 500 is held", () => assert.equal(checkPost({ ...good, thread: ["【総務省】あ", "い".repeat(501) + " https://www.soumu.go.jp/"] }, { day: "2026-12-20" }).ok, false));
 t("tiers: chain with a non-official link is held", () => assert.equal(checkPost({ ...good, thread: ["【総務省】あ", "https://example.com/x"] }, { day: "2026-12-20" }).ok, false));
@@ -272,4 +272,17 @@ import { keepThreadsKey, WARN_DAYS } from "../scripts/threads-token.mjs";
   const at = "2026-12-13T01:00:00Z";
   const b = sb([{ at, platform: "threads", result: "posted 111" }, { at, platform: "threads", result: "posted 111 (via test-once; guard)" }, { at, platform: "threads", result: "posted 222" }], "2026-12-13");
   t("threads: one post logged twice counts once toward the daily limit", () => assert.equal(b.postedToday, 2));
+}
+{
+  // Explainer form Ken confirmed 2026-12-13: 見出し【事実+数字】→ やさしく説明 → 誤解 → 仕組み(出所) → 結び(大切なのは) → できること → 出典.
+  const d = readJSON("data/drafts/2026-12-20.json");
+  const { threadsParts: tp } = await import("../scripts/post-rules.mjs");
+  const pc = d.posts.find((x) => x.threadsBody);
+  t("explainer: backup Threads text follows the confirmed order", () => {
+    const s = tp(pc)[0];
+    assert.match(s, /^【[^】]+】[^\n]*\d+月\d+日/);
+    const order = ["このニュース、やさしく説明します。", "話ではありません", "e-Govによると", "大切なのは", "やること：", "出典：e-Govパブリック・コメント", pc.link];
+    let at = -1; for (const k of order) { const i = s.indexOf(k); assert.ok(i > at, k); at = i; }
+  });
+  t("explainer: the weekly list opens the same way", () => { const w = d.posts.find((x) => x.type === "I4"); if (w) assert.match(tp(w)[0], /やさしく説明します。/); });
 }

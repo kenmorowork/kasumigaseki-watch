@@ -70,7 +70,9 @@ export const xPostText = (x) => x.xText || `${x.body}\n${x.actionShort || x.acti
 export function threadsParts(x) {
   const tag = x.threadsTag ? `\n#${x.threadsTag}` : "";
   if (Array.isArray(x.thread) && x.thread.length) return x.thread.map((t, i) => (i === 0 ? t + tag : t));
-  return [`${x.threadsBody || x.body}\n\n${x.actionShort || x.action}\n${x.link}` + tag];
+  // Explainer form (2026-12-13): …結び → できること → 出典. A draft that names its source gets a 出典 line before the link.
+  const src = x.sourceName ? `出典：${x.sourceName}\n` : "";
+  return [`${x.threadsBody || x.body}\n\n${x.actionShort || x.action}\n${src}${x.link}` + tag];
 }
 
 // Card images (2026-12-13, moved here from ig-publish.mjs so Threads uses them too). Muse's PNGs go to
