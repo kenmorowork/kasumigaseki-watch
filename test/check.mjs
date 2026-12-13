@@ -286,3 +286,19 @@ import { keepThreadsKey, WARN_DAYS } from "../scripts/threads-token.mjs";
   });
   t("explainer: the weekly list opens the same way", () => { const w = d.posts.find((x) => x.type === "I4"); if (w) assert.match(tp(w)[0], /やさしく説明します。/); });
 }
+
+import { importMuse } from "../scripts/import-muse.mjs";
+import { mkdtempSync, writeFileSync as wf, mkdirSync as md } from "node:fs";
+import { tmpdir } from "node:os";
+t("Muse import keeps passing drafts, copies their images, holds the rest", () => {
+  const dir = mkdtempSync(tmpdir() + "/muse-"), media = mkdtempSync(tmpdir() + "/media-");
+  md(media + "/ig/2026-12-20", { recursive: true }); wf(media + "/ig/2026-12-20/a-2.jpg", "x");
+  wf(dir + "/a-1.png", "x"); wf(dir + "/a-2.png", "x");
+  const posts = [{ ...good, id: "a", card: ["a-1.png", "a-2.png", "a-3.png"] }, { ...good, id: "b", body: "【総務省】自民党が" }];
+  wf(dir + "/drafts_2026-12-20.json", JSON.stringify({ date: "2026-12-20", posts }));
+  const r = importMuse(dir + "/drafts_2026-12-20.json", { images: dir, media });
+  assert.deepEqual(r.kept, ["a"]); assert.equal(r.held[0].id, "b");
+  assert.deepEqual(r.copied, ["a-1.png"]); assert.deepEqual(r.skipped, ["a-2.png"]); assert.deepEqual(r.missing, ["a-3.png"]);
+  assert.ok(existsSync(media + "/inbox/2026-12-20/a-1.png"));
+  assert.deepEqual(readJSON("data/drafts/muse-2026-12-20.json").posts.map((x) => x.id), ["a"]);
+});
