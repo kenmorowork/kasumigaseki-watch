@@ -38,7 +38,9 @@ export function mergeDrafts(files) {
 }
 // How many Threads posts went out on this JST day (from the log), and how many this slot may post.
 export function slotBudget(log, today, { perSlot = 2, dailyMax = 8 } = {}) {
-  const postedToday = log.filter((l) => l.platform === "threads" && /^posted/.test(l.result || "") && l.at && jstParts(new Date(l.at)).date === today).length;
+  // One Threads post can have two log lines (test-once writes a guard line); count each posted id once.
+  const ids = log.filter((l) => l.platform === "threads" && /^posted/.test(l.result || "") && l.at && jstParts(new Date(l.at)).date === today).map((l) => (l.result.match(/^posted (\d+)/) || [])[1] || l.result);
+  const postedToday = new Set(ids).size;
   return { postedToday, max: Math.max(0, Math.min(perSlot, dailyMax - postedToday)) };
 }
 

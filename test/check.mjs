@@ -57,9 +57,9 @@ import { pickForThreads, threadsText, mergeDrafts, slotBudget } from "../scripts
   t("slots: muse drafts come first and duplicates are dropped", () => { const m = mergeDrafts([{ posts: [{ ...base, id: "m1" }] }, d]); assert.equal(m.posts[0].id, "m1"); assert.equal(m.posts.length, 4); });
   t("slots: missing muse file is fine", () => assert.equal(mergeDrafts([undefined, d]).posts.length, 4));
   t("slots: 2 per slot by default", () => assert.equal(slotBudget([], "2026-12-20").max, 2));
-  t("slots: daily max counts only today's posted lines", () => { const log = [...Array(7)].map(() => ({ platform: "threads", result: "posted 1", at: "2026-12-20T03:00:00Z" })).concat([{ platform: "threads", result: "posted 1", at: "2026-12-18T03:00:00Z" }, { platform: "threads", result: "error: x", at: "2026-12-20T03:00:00Z" }]); const b = slotBudget(log, "2026-12-20"); assert.equal(b.postedToday, 7); assert.equal(b.max, 1); });
+  t("slots: daily max counts only today's posted lines", () => { const log = [...Array(7)].map((_, i) => ({ platform: "threads", result: `posted ${i + 1}`, at: "2026-12-20T03:00:00Z" })).concat([{ platform: "threads", result: "posted 1", at: "2026-12-18T03:00:00Z" }, { platform: "threads", result: "error: x", at: "2026-12-20T03:00:00Z" }]); const b = slotBudget(log, "2026-12-20"); assert.equal(b.postedToday, 7); assert.equal(b.max, 1); });
   t("slots: JST day boundary (23:30 JST on the 19th is not the 20th)", () => assert.equal(slotBudget([{ platform: "threads", result: "posted 1", at: "2026-12-19T14:30:00Z" }], "2026-12-20").postedToday, 0));
-  t("slots: nothing when the day is full", () => assert.equal(slotBudget([...Array(8)].map(() => ({ platform: "threads", result: "posted 1", at: "2026-12-20T01:00:00Z" })), "2026-12-20").max, 0));
+  t("slots: nothing when the day is full", () => assert.equal(slotBudget([...Array(8)].map((_, i) => ({ platform: "threads", result: `posted ${i + 1}`, at: "2026-12-20T01:00:00Z" })), "2026-12-20").max, 0));
   t("threads text carries body, action and link", () => assert.match(threadsText(base), /テスト。\n\nやること：.*\nhttps:\/\/public-comment/));
   t("short title drops wrapping quotes", () => assert.equal(shortTitle("「〇〇政令案」"), "〇〇政令案"));
   t("backup drafts all fit Threads (chains wait for THREADS_CHAIN)", () => { const dd = readJSON("data/drafts/2026-12-20.json"); assert.equal(pickForThreads(dd, { today: "2026-12-20", max: 9, chain: true }).held.length, 0); const h = pickForThreads(dd, { today: "2026-12-20", max: 9 }).held; assert.ok(h.every((x) => /連投/.test(x.why))); });
@@ -266,4 +266,10 @@ import { keepThreadsKey, WARN_DAYS } from "../scripts/threads-token.mjs";
   const g = { ...good, platforms: ["threads"] };
   const r = pick({ posts: [{ ...g, id: "a", egovId: "1" }, { ...g, id: "b", egovId: "2" }] }, { today: "2026-12-20", max: 2, notReady: { a: "画像がまだ公開置き場にない（d/a.jpg）" } });
   t("threads: a draft whose images are not public yet is held, the next one goes", () => { assert.deepEqual(r.picked.map((x) => x.id), ["b"]); assert.match(r.held.find((h) => h.id === "a").why, /画像がそろってから/); });
+}
+{
+  const { slotBudget: sb } = await import("../scripts/publish.mjs");
+  const at = "2026-12-13T01:00:00Z";
+  const b = sb([{ at, platform: "threads", result: "posted 111" }, { at, platform: "threads", result: "posted 111 (via test-once; guard)" }, { at, platform: "threads", result: "posted 222" }], "2026-12-13");
+  t("threads: one post logged twice counts once toward the daily limit", () => assert.equal(b.postedToday, 2));
 }
