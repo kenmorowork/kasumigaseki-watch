@@ -302,3 +302,39 @@ t("Muse import keeps passing drafts, copies their images, holds the rest", () =>
   assert.ok(existsSync(media + "/inbox/2026-12-20/a-1.png"));
   assert.deepEqual(readJSON("data/drafts/muse-2026-12-20.json").posts.map((x) => x.id), ["a"]);
 });
+
+import { deflateSync } from "node:zlib";
+import { decodePng, dHash, hamming } from "../scripts/image-check.mjs";
+// Tiny grayscale PNG writer for the tests: pix(x, y) gives 0-255.
+const crcT = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+const crc = (b) => { let c = 0xffffffff; for (const x of b) c = crcT[(c ^ x) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+const chunk = (k, d) => { const l = Buffer.alloc(4); l.writeUInt32BE(d.length); const kd = Buffer.concat([Buffer.from(k), d]); const c = Buffer.alloc(4); c.writeUInt32BE(crc(kd)); return Buffer.concat([l, kd, c]); };
+const png = (w, h, pix) => {
+  const ih = Buffer.alloc(13); ih.writeUInt32BE(w, 0); ih.writeUInt32BE(h, 4); ih[8] = 8; ih[9] = 0;
+  const raw = Buffer.alloc((w + 1) * h); for (let y = 0; y < h; y++) { raw[y * (w + 1)] = y % 2; for (let x = 0; x < w; x++) raw[y * (w + 1) + 1 + x] = (pix(x, y) - (y % 2 && y ? pix(x, y - 1) : 0)) & 255; }
+  return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk("IHDR", ih), chunk("IDAT", deflateSync(raw)), chunk("IEND", Buffer.alloc(0))]);
+};
+t("image check decodes PNG and tells same from different lower halves", () => {
+  const bars = (x, y) => (y > 100 && (x >> 4) % 2 ? 40 : 230), photo = (x, y) => (y > 100 ? (x * 3 + y * 5) % 256 : 230);
+  const a = decodePng(png(120, 150, (x, y) => (y < 60 ? (x % 7) * 30 : bars(x, y))));
+  const b = decodePng(png(120, 150, (x, y) => (y < 60 ? (y % 5) * 40 : bars(x, y))));
+  const c = decodePng(png(120, 150, photo));
+  assert.equal(a.w, 120); assert.equal(a.px[0], 0);
+  assert.ok(hamming(dHash(a), dHash(b)) <= 6); assert.ok(hamming(dHash(a), dHash(c)) > 6);
+});
+t("Muse import holds drafts whose images repeat another draft's (Ken 12/13: all the same)", () => {
+  const dir = mkdtempSync(tmpdir() + "/muse-"), media = mkdtempSync(tmpdir() + "/media-");
+  const same = (x, y) => (y > 100 && (x >> 4) % 2 ? 40 : 230);
+  wf(dir + "/c-1.png", png(120, 150, (x, y) => (y < 60 ? (x % 7) * 30 : same(x, y))));
+  wf(dir + "/e-1.png", png(120, 150, (x, y) => (y < 60 ? (y % 5) * 40 : same(x, y))));
+  wf(dir + "/f-1.png", png(120, 150, (x, y) => (y > 100 ? (x * 3 + y * 5) % 256 : 230)));
+  const posts = ["c", "e", "f"].map((id) => ({ ...good, id, card: [`${id}-1.png`] }));
+  wf(dir + "/drafts_2026-12-21.json", JSON.stringify({ date: "2026-12-21", posts }));
+  const r = importMuse(dir + "/drafts_2026-12-21.json", { images: dir, media, dry: true });
+  assert.deepEqual(r.kept, ["f"]); assert.deepEqual(r.held.map((h) => h.id).sort(), ["c", "e"]);
+  assert.match(r.held[0].errors[0], /画像が別の案と同じ/); assert.deepEqual(r.copied, ["f-1.png"]);
+  // an image from an earlier day in the media inbox counts too
+  md(media + "/inbox/2026-12-20", { recursive: true }); wf(media + "/inbox/2026-12-20/old-1.png", readFileSync(dir + "/f-1.png"));
+  assert.deepEqual(importMuse(dir + "/drafts_2026-12-21.json", { images: dir, media, dry: true }).kept, []);
+  assert.deepEqual(importMuse(dir + "/drafts_2026-12-21.json", { images: dir, media, dry: true, allowRepeats: true }).kept, ["c", "e", "f"]);
+});
