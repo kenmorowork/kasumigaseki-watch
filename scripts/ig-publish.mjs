@@ -21,7 +21,7 @@
 import { existsSync, readFileSync, appendFileSync } from "node:fs";
 import { p, jstParts } from "./lib.mjs";
 import { checkPost } from "./qa.mjs";
-import { BANNED, COMPLIANCE, findHit } from "./post-rules.mjs";
+import { BANNED, COMPLIANCE, findHit, MEDIA_BASE, igImageNames, igImageUrls, imagesReady } from "./post-rules.mjs";
 import { mergeDrafts } from "./publish.mjs";
 
 export const IG_HOST = "https://graph.instagram.com/v26.0";
@@ -29,7 +29,7 @@ export const FB_HOST = "https://graph.facebook.com/v26.0";
 export const IG_CAPTION_MAX = 2200;
 export const IG_TAG_MAX = 30;
 export const IG_CAROUSEL_MAX = 10;
-export const MEDIA_BASE = process.env.IG_MEDIA_BASE || "https://raw.githubusercontent.com/kenmorowork/kasumi-watch-media/main";
+export { MEDIA_BASE, igImageNames, igImageUrls, imagesReady };
 const key = (x) => `ig-${x.egovId || x.id}`;
 
 // Caption: an explicit igCaption, or the Threads body (or body), the action, the official source, one tag.
@@ -43,14 +43,6 @@ export const captionLength = (s) => [...s].length;
 
 // Which image files belong to a draft: igImages (file names), else card file names (Muse's new format),
 // else Muse's usual "<id>.png". Only the bare file name is kept, so nothing outside the store can be named.
-export function igImageNames(x) {
-  const list = Array.isArray(x.igImages) ? x.igImages : typeof x.card === "string" || Array.isArray(x.card) ? [].concat(x.card) : [`${x.id}.png`];
-  return list.map((f) => String(f).split(/[\\/]/).pop()).filter((f) => /^[\w.-]+\.(png|jpe?g)$/i.test(f));
-}
-export function igImageUrls(x, day, base = MEDIA_BASE) {
-  return igImageNames(x).map((f) => `${base}/ig/${day}/${f.replace(/\.(png|jpe?g)$/i, "")}.jpg`);
-}
-
 export function igSlotBudget(log, today, dailyMax = 1) {
   const postedToday = log.filter((l) => l.platform === "ig" && /^posted/.test(l.result || "") && l.at && jstParts(new Date(l.at)).date === today).length;
   return { postedToday, max: Math.max(0, dailyMax - postedToday) };
@@ -80,18 +72,6 @@ export function pickForIg(d, { log = [], quiet = [], today, max = 1, day }) {
 }
 
 // Every image must already be a public JPEG; otherwise Instagram would fail mid-way.
-export async function imagesReady(urls, f = fetch) {
-  for (const u of urls) {
-    try {
-      const r = await f(u, { method: "HEAD" });
-      const type = r.headers?.get?.("content-type") || "";
-      if (!r.ok) return `画像がまだ公開置き場にない（${u.split("/").slice(-2).join("/")}）`;
-      if (!/image\/jpeg/.test(type)) return `画像がJPEGでない（${type || "不明"}）`;
-    } catch (e) { return `画像を確かめられない（${e.message}）`; }
-  }
-  return "";
-}
-
 // One post: containers (one per image, plus the carousel), wait for FINISHED, publish.
 // Meta: check status_code about once a minute for up to 5 minutes; images are usually ready at once.
 export async function postIg({ urls, caption, alt }, { uid, tok, host = IG_HOST, f = fetch, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), waitMs = 30000 } = {}) {

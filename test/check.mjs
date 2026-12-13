@@ -221,3 +221,49 @@ import { keepThreadsKey, WARN_DAYS } from "../scripts/threads-token.mjs";
   const ad = C.find((r) => r.ref === "1-4" && /広告/.test(r.why));
   t("compliance: 意見募集の「案件」 is not an ad, 企業案件/PR案件 still is", () => { assert.ok(!ad.re.test("来週締切の案件は6件です")); assert.ok(ad.re.test("企業案件です")); assert.ok(ad.re.test("#PR")); });
 }
+{
+  // Threads images (2026-12-13): named card files -> 1 image or carousel; missing JPEGs hold the draft; no names -> text.
+  const { postOne, pickForThreads: pick } = await import("../scripts/publish.mjs");
+  const { threadsImageUrls, MEDIA_BASE: MB } = await import("../scripts/post-rules.mjs");
+  process.env.THREADS_WAIT_MS = "0"; process.env.THREADS_USER_ID = "U"; process.env.THREADS_TOKEN = "T";
+  const realFetch = globalThis.fetch;
+  const fakeThreads = () => {
+    const calls = []; let n = 0;
+    globalThis.fetch = async (url, init = {}) => {
+      const body = init.body ? Object.fromEntries(new URLSearchParams(init.body)) : {};
+      calls.push({ url: String(url), body });
+      if (/me\/threads\?/.test(url)) return { json: async () => ({ data: [] }) };
+      if (/threads_publish/.test(url)) return { json: async () => ({ id: "P1" }) };
+      if (/\/U\/threads$/.test(url)) return { json: async () => ({ id: `C${++n}` }) };
+      return { json: async () => ({ status: "FINISHED" }) };
+    };
+    return calls;
+  };
+  const creates = (calls) => calls.filter((c) => /\/U\/threads$/.test(c.url)).map((c) => c.body);
+  let calls = fakeThreads();
+  const one = await postOne("本文", undefined, ["https://m/ig/d/a.jpg"]);
+  const c1 = creates(calls);
+  t("threads: one image posts an IMAGE container with the text", () => { assert.equal(one.id, "P1"); assert.equal(c1.length, 1); assert.equal(c1[0].media_type, "IMAGE"); assert.equal(c1[0].image_url, "https://m/ig/d/a.jpg"); assert.equal(c1[0].text, "本文"); });
+  calls = fakeThreads();
+  const car = await postOne("本文", undefined, ["https://m/a.jpg", "https://m/b.jpg", "https://m/c.jpg"]);
+  const c3 = creates(calls);
+  t("threads: three images post a carousel (3 items, then CAROUSEL with children and text)", () => {
+    assert.equal(car.id, "P1"); assert.equal(c3.length, 4);
+    assert.deepEqual(c3.slice(0, 3).map((b) => [b.media_type, b.is_carousel_item, b.text]), [["IMAGE", "true", undefined], ["IMAGE", "true", undefined], ["IMAGE", "true", undefined]]);
+    assert.equal(c3[3].media_type, "CAROUSEL"); assert.equal(c3[3].children, "C1,C2,C3"); assert.equal(c3[3].text, "本文");
+    const pub = calls.find((c) => /threads_publish/.test(c.url)); assert.equal(pub.body.creation_id, "C4");
+  });
+  calls = fakeThreads();
+  await postOne("本文");
+  t("threads: no images is a TEXT post", () => assert.equal(creates(calls)[0].media_type, "TEXT"));
+  globalThis.fetch = realFetch;
+  const muse = { id: "m1", card: ["2026-12-13-m1-1.png", "2026-12-13-m1-2.png"] };
+  t("threads: image URLs come from the card file names, the backup drafts' drawing spec gives none", () => {
+    assert.deepEqual(threadsImageUrls(muse, "2026-12-13"), [`${MB}/ig/2026-12-13/2026-12-13-m1-1.jpg`, `${MB}/ig/2026-12-13/2026-12-13-m1-2.jpg`]);
+    assert.deepEqual(threadsImageUrls({ id: "b", card: { kind: "I1" } }, "2026-12-13"), []);
+    assert.deepEqual(threadsImageUrls({ id: "e", card: ["https://evil.example/x.png"] }, "2026-12-13"), [`${MB}/ig/2026-12-13/x.jpg`]);
+  });
+  const g = { ...good, platforms: ["threads"] };
+  const r = pick({ posts: [{ ...g, id: "a", egovId: "1" }, { ...g, id: "b", egovId: "2" }] }, { today: "2026-12-20", max: 2, notReady: { a: "画像がまだ公開置き場にない（d/a.jpg）" } });
+  t("threads: a draft whose images are not public yet is held, the next one goes", () => { assert.deepEqual(r.picked.map((x) => x.id), ["b"]); assert.match(r.held.find((h) => h.id === "a").why, /画像がそろってから/); });
+}

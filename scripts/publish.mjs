@@ -11,12 +11,15 @@
 // the backup drafts (data/drafts/<date>.json). Waits ~30 s between creating and publishing, as Meta's docs
 // advise. Every live result goes to data/publish-log.jsonl.
 // X: no API posting (X's API is pay-per-use, about $0.20 a post with a link; Ken's rule is no paid X API).
+// Images (2026-12-13, Ken: 「なぜ写真がないのか」): a draft that names its card files (Muse's card list) posts its first
+// part as one image or a carousel (2-20), from kenmorowork/kasumi-watch-media ig/<date>/<name>.jpg. If those JPEGs are
+// not there yet the draft is held for a later slot, never posted without them. A draft with no named images is text.
 // Instagram: scripts/ig-publish.mjs (ig-daily.yml, 19:00 JST, IG_AUTOPUBLISH; images from kenmorowork/kasumi-watch-media).
 //   node scripts/publish.mjs [drafts.json ...] [--live]
 import { existsSync, readFileSync, appendFileSync } from "node:fs";
 import { p, jstParts } from "./lib.mjs";
 import { checkPost } from "./qa.mjs";
-import { THREADS_MAX, threadsLength, threadsParts, xPostText } from "./post-rules.mjs";
+import { THREADS_MAX, threadsLength, threadsParts, xPostText, threadsImageUrls, imagesReady } from "./post-rules.mjs";
 
 export { THREADS_MAX, threadsLength };
 export const threadsText = (x) => threadsParts(x)[0];
@@ -41,7 +44,7 @@ export function slotBudget(log, today, { perSlot = 2, dailyMax = 8 } = {}) {
 
 // A chain (連投) needs the threads_manage_replies permission on Ken's Meta app. Until he adds it and sets the
 // repository variable THREADS_CHAIN=true, chain drafts are held rather than posted as a cut-off first part.
-export function pickForThreads(d, { log = [], quiet = [], today, max = 3, chain = false }) {
+export function pickForThreads(d, { log = [], quiet = [], today, max = 3, chain = false, notReady = {} }) {
   if (quiet.includes(today)) return { picked: [], held: [{ id: "*", why: `${today} は投稿しない日（config/quiet-days.json）` }] };
   const done = new Set(log.filter((l) => l.platform === "threads" && /^posted/.test(l.result || "")).map((l) => l.key));
   const picked = [], held = [];
@@ -54,6 +57,7 @@ export function pickForThreads(d, { log = [], quiet = [], today, max = 3, chain 
     if (len > THREADS_MAX) { held.push({ id: x.id, why: `Threadsの文字数オーバー（${len}/${THREADS_MAX}）` }); continue; }
     if (parts.length > 1 && !chain) { held.push({ id: x.id, why: "連投はまだ投稿しない（Metaアプリに threads_manage_replies を足し、THREADS_CHAIN=true にしてから）" }); continue; }
     if (done.has(key(x))) { held.push({ id: x.id, why: "同じ案はThreadsに投稿済み" }); continue; }
+    if (notReady[x.id]) { held.push({ id: x.id, why: `${notReady[x.id]}（画像がそろってから次の枠で出す）` }); continue; }
     if (picked.length >= max) { held.push({ id: x.id, why: `この枠の上限${max}本に達した（次の枠で出す）` }); continue; }
     picked.push(x); done.add(key(x));
   }
@@ -80,24 +84,41 @@ async function alreadyPosted(text, since) {
   const hit = (r.data || []).find((t) => t.text === text && Date.parse(t.timestamp) >= since - 120000);
   return hit?.id;
 }
-export async function postOne(text, replyTo) {
+export async function postOne(text, replyTo, images = []) {
   const { THREADS_USER_ID: uid, THREADS_TOKEN: tok } = process.env;
   const base = `https://graph.threads.net/v1.0/${uid}`;
   const started = Date.now();
   // A part that an earlier run reported as failed may still have gone out: never post the same text twice.
   const prior = await alreadyPosted(text, started - 2 * 864e5);
   if (prior) return { id: prior, note: "already on Threads from an earlier run, not posted again" };
-  const body = new URLSearchParams({ media_type: "TEXT", text, access_token: tok });
-  if (replyTo) body.set("reply_to_id", replyTo);
-  const c = await getJSON(`${base}/threads`, { method: "POST", body });
-  if (!c.id) return { err: errText("create", c) };
+  const create = (fields) => getJSON(`${base}/threads`, { method: "POST", body: new URLSearchParams({ ...fields, access_token: tok }) });
+  const ready = async (id) => {
+    for (let i = 0; i < 10; i++) {
+      const st = await getJSON(`https://graph.threads.net/v1.0/${id}?fields=status,error_message&access_token=${encodeURIComponent(tok)}`);
+      if (st.status === "FINISHED" || st.status === "PUBLISHED" || !st.status) return "";
+      if (st.status === "ERROR" || st.status === "EXPIRED") return `container ${st.status}: ${st.error_message || ""}`.slice(0, 240);
+      await sleep(Math.min(WAIT(), 15000));
+    }
+    return "";
+  };
+  const reply = replyTo ? { reply_to_id: replyTo } : {};
+  let c;
+  if (images.length === 1) c = await create({ media_type: "IMAGE", image_url: images[0], text, ...reply });
+  else if (images.length > 1) {
+    const kids = [];
+    for (const [i, url] of images.entries()) {
+      const k = await create({ media_type: "IMAGE", image_url: url, is_carousel_item: "true" });
+      if (!k.id) return { err: errText(`create image ${i + 1}/${images.length}`, k) };
+      kids.push(k.id);
+    }
+    await sleep(WAIT());
+    for (const [i, k] of kids.entries()) { const bad = await ready(k); if (bad) return { err: `image ${i + 1}: ${bad}` }; }
+    c = await create({ media_type: "CAROUSEL", children: kids.join(","), text, ...reply });
+  } else c = await create({ media_type: "TEXT", text, ...reply });
+  if (!c.id) return { err: errText(images.length > 1 ? "create carousel" : "create", c) };
   await sleep(WAIT());
-  for (let i = 0; i < 10; i++) {
-    const st = await getJSON(`https://graph.threads.net/v1.0/${c.id}?fields=status,error_message&access_token=${encodeURIComponent(tok)}`);
-    if (st.status === "FINISHED" || st.status === "PUBLISHED" || !st.status) break;
-    if (st.status === "ERROR" || st.status === "EXPIRED") return { err: `container ${st.status}: ${st.error_message || ""}`.slice(0, 240) };
-    await sleep(Math.min(WAIT(), 15000));
-  }
+  const bad = await ready(c.id);
+  if (bad) return { err: bad };
   const pub = () => getJSON(`${base}/threads_publish`, { method: "POST", body: new URLSearchParams({ creation_id: c.id, access_token: tok }) });
   let r = await pub();
   if (r.id) return { id: r.id };
@@ -110,11 +131,11 @@ export async function postOne(text, replyTo) {
   if (r.id) return { id: r.id, note: `second publish try after "${first}"` };
   return { err: `${first}; retry ${errText("publish", r)}` };
 }
-// A chain posts each part as a reply to the part before, so it reads top to bottom.
-async function postThreads(x) {
+// A chain posts each part as a reply to the part before, so it reads top to bottom. Images go on the first part.
+export async function postThreads(x, images = []) {
   const ids = [], notes = [];
   for (const part of threadsParts(x)) {
-    const r = await postOne(part, ids[ids.length - 1]);
+    const r = await postOne(part, ids[ids.length - 1], ids.length ? [] : images);
     if (r.err) return ids.length ? `error after ${ids.length} parts (${ids.join(",")}): ${r.err}` : `error: ${r.err}`;
     ids.push(r.id);
     if (r.note) notes.push(r.note);
@@ -144,14 +165,23 @@ async function main() {
   const { postedToday, max } = slotBudget(log, today, { perSlot, dailyMax });
   console.log(`publish: ${postedToday} posted today, this slot may post ${max} (per slot ${perSlot}, daily max ${dailyMax})`);
   if (!max) { console.log("publish: today's limit reached, nothing to post in this slot"); return 0; }
-  const { picked, held } = pickForThreads(d, { log, quiet, today, max, chain: env.THREADS_CHAIN === "true" });
+  const day = d.updated || today;
+  const imgs = {}, notReady = {};
+  for (const x of d.posts || []) {
+    const urls = threadsImageUrls(x, day);
+    if (!urls.length) continue;
+    const why = await imagesReady(urls);
+    if (why) notReady[x.id] = why; else imgs[x.id] = urls;
+  }
+  const { picked, held } = pickForThreads(d, { log, quiet, today, max, chain: env.THREADS_CHAIN === "true", notReady });
   for (const h of held) console.log(`HOLD ${h.id}: ${h.why}`);
   let failed = 0;
   for (const x of picked) {
-    const result = live ? await postThreads(x) : "dry-run";
+    const n = (imgs[x.id] || []).length;
+    const result = live ? await postThreads(x, imgs[x.id] || []) : "dry-run";
     if (/^error/.test(result)) failed++;
-    console.log(`${x.id} ${x.type} threads: ${result}\n  x: one-tap link for Ken ${xIntent(x).slice(0, 50)}…`);
-    if (live) appendFileSync(logFile, JSON.stringify({ at: new Date().toISOString(), platform: "threads", id: x.id, key: key(x), result }) + "\n");
+    console.log(`${x.id} ${x.type} threads (${n ? `${n} image${n > 1 ? "s" : ""}` : "text"}): ${result}\n  x: one-tap link for Ken ${xIntent(x).slice(0, 50)}…`);
+    if (live) appendFileSync(logFile, JSON.stringify({ at: new Date().toISOString(), platform: "threads", id: x.id, key: key(x), images: n, result }) + "\n");
   }
   if (!live) console.log("publish: dry run, nothing posted");
   return failed ? 2 : 0;

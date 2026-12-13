@@ -72,3 +72,34 @@ export function threadsParts(x) {
   if (Array.isArray(x.thread) && x.thread.length) return x.thread.map((t, i) => (i === 0 ? t + tag : t));
   return [`${x.threadsBody || x.body}\n\n${x.actionShort || x.action}\n${x.link}` + tag];
 }
+
+// Card images (2026-12-13, moved here from ig-publish.mjs so Threads uses them too). Muse's PNGs go to
+// kenmorowork/kasumi-watch-media inbox/<date>/; its convert.yml writes ig/<date>/<name>.jpg. Only bare file names
+// from the draft are used; a URL written in a draft is never used.
+export const MEDIA_BASE = process.env.IG_MEDIA_BASE || "https://raw.githubusercontent.com/kenmorowork/kasumi-watch-media/main";
+export function igImageNames(x) {
+  const list = Array.isArray(x.igImages) ? x.igImages : typeof x.card === "string" || Array.isArray(x.card) ? [].concat(x.card) : [`${x.id}.png`];
+  return list.map((f) => String(f).split(/[\\/]/).pop()).filter((f) => /^[\w.-]+\.(png|jpe?g)$/i.test(f));
+}
+export function igImageUrls(x, day, base = MEDIA_BASE) {
+  return igImageNames(x).map((f) => `${base}/ig/${day}/${f.replace(/\.(png|jpe?g)$/i, "")}.jpg`);
+}
+// Threads: only a draft that names its image files (igImages, or card as a file name or list) gets images.
+// The backup drafts' card is a drawing spec (an object), so they stay text. Threads takes up to 20 in a carousel.
+export const THREADS_IMAGES_MAX = 20;
+export function threadsImageUrls(x, day, base = MEDIA_BASE) {
+  const named = Array.isArray(x.igImages) || typeof x.card === "string" || Array.isArray(x.card);
+  return named ? igImageUrls(x, day, base).slice(0, THREADS_IMAGES_MAX) : [];
+}
+// HEAD each image; "" when all are public JPEGs, otherwise the reason (Japanese, for the HOLD line).
+export async function imagesReady(urls, f = fetch) {
+  for (const u of urls) {
+    try {
+      const r = await f(u, { method: "HEAD" });
+      const type = r.headers?.get?.("content-type") || "";
+      if (!r.ok) return `画像がまだ公開置き場にない（${u.split("/").slice(-2).join("/")}）`;
+      if (!/image\/jpeg/.test(type)) return `画像がJPEGでない（${type || "不明"}）`;
+    } catch (e) { return `画像を確かめられない（${e.message}）`; }
+  }
+  return "";
+}
