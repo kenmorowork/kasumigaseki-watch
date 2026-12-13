@@ -60,27 +60,66 @@ export function pickForThreads(d, { log = [], quiet = [], today, max = 3, chain 
   return { picked, held };
 }
 
-// One part: create a container, wait, publish. A reply part passes reply_to_id (Meta: "create replies").
+// One part: create a container, wait until Meta says it is FINISHED, publish. A reply part passes reply_to_id.
+// Errors name the stage and Meta's code/subcode (never the token). Meta sometimes answers a publish with a bare
+// "Fatal" error; then we look at the account's latest posts first (the post may have gone out anyway) and, only if
+// it is not there, wait and publish the same container once more. Never creates a second container for one part.
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const WAIT = () => Number(process.env.THREADS_WAIT_MS ?? 30000);
+const errText = (stage, e) => {
+  const x = e?.error || e || {};
+  const bits = [x.message, x.error_user_msg, x.code != null && `code ${x.code}`, x.error_subcode != null && `sub ${x.error_subcode}`, x.is_transient && "transient"].filter(Boolean);
+  return `${stage}: ${bits.join(", ") || JSON.stringify(e).slice(0, 120)}`.slice(0, 240);
+};
+async function getJSON(url, init) {
+  try { return await (await fetch(url, init)).json(); } catch (e) { return { error: { message: `network ${e.message}`.slice(0, 80) } }; }
+}
+async function alreadyPosted(text, since) {
+  const { THREADS_TOKEN: tok } = process.env;
+  const r = await getJSON(`https://graph.threads.net/v1.0/me/threads?fields=id,text,timestamp&limit=10&access_token=${encodeURIComponent(tok)}`);
+  const hit = (r.data || []).find((t) => t.text === text && Date.parse(t.timestamp) >= since - 120000);
+  return hit?.id;
+}
 export async function postOne(text, replyTo) {
   const { THREADS_USER_ID: uid, THREADS_TOKEN: tok } = process.env;
   const base = `https://graph.threads.net/v1.0/${uid}`;
+  const started = Date.now();
+  // A part that an earlier run reported as failed may still have gone out: never post the same text twice.
+  const prior = await alreadyPosted(text, started - 2 * 864e5);
+  if (prior) return { id: prior, note: "already on Threads from an earlier run, not posted again" };
   const body = new URLSearchParams({ media_type: "TEXT", text, access_token: tok });
   if (replyTo) body.set("reply_to_id", replyTo);
-  const c = await (await fetch(`${base}/threads`, { method: "POST", body })).json();
-  if (!c.id) return { err: JSON.stringify(c.error?.message || c).slice(0, 200) };
-  await new Promise((r) => setTimeout(r, Number(process.env.THREADS_WAIT_MS ?? 30000)));
-  const r = await (await fetch(`${base}/threads_publish`, { method: "POST", body: new URLSearchParams({ creation_id: c.id, access_token: tok }) })).json();
-  return r.id ? { id: r.id } : { err: JSON.stringify(r.error?.message || r).slice(0, 200) };
+  const c = await getJSON(`${base}/threads`, { method: "POST", body });
+  if (!c.id) return { err: errText("create", c) };
+  await sleep(WAIT());
+  for (let i = 0; i < 10; i++) {
+    const st = await getJSON(`https://graph.threads.net/v1.0/${c.id}?fields=status,error_message&access_token=${encodeURIComponent(tok)}`);
+    if (st.status === "FINISHED" || st.status === "PUBLISHED" || !st.status) break;
+    if (st.status === "ERROR" || st.status === "EXPIRED") return { err: `container ${st.status}: ${st.error_message || ""}`.slice(0, 240) };
+    await sleep(Math.min(WAIT(), 15000));
+  }
+  const pub = () => getJSON(`${base}/threads_publish`, { method: "POST", body: new URLSearchParams({ creation_id: c.id, access_token: tok }) });
+  let r = await pub();
+  if (r.id) return { id: r.id };
+  const first = errText("publish", r);
+  await sleep(Math.min(WAIT(), 20000));
+  const found = await alreadyPosted(text, started);
+  if (found) return { id: found, note: `published despite "${first}"` };
+  await sleep(WAIT());
+  r = await pub();
+  if (r.id) return { id: r.id, note: `second publish try after "${first}"` };
+  return { err: `${first}; retry ${errText("publish", r)}` };
 }
 // A chain posts each part as a reply to the part before, so it reads top to bottom.
 async function postThreads(x) {
-  const ids = [];
+  const ids = [], notes = [];
   for (const part of threadsParts(x)) {
     const r = await postOne(part, ids[ids.length - 1]);
     if (r.err) return ids.length ? `error after ${ids.length} parts (${ids.join(",")}): ${r.err}` : `error: ${r.err}`;
     ids.push(r.id);
+    if (r.note) notes.push(r.note);
   }
-  return `posted ${ids.join(",")}`;
+  return `posted ${ids.join(",")}${notes.length ? ` (${notes.join("; ")})` : ""}`;
 }
 const xIntent = (x) => `https://x.com/intent/post?text=${encodeURIComponent(xPostText(x))}&url=${encodeURIComponent(x.link)}`;
 

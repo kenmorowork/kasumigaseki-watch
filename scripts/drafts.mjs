@@ -74,7 +74,7 @@ const wd = new Date(today + "T12:00:00+09:00").getUTCDay();
 if (wd === 0) {
   const week = open.filter((x) => x.left >= 1 && x.left <= 8);
   if (week.length) {
-    const lines = week.slice(0, 5).map((x) => `・${md(x.dl)} ${office(x.r) || "所管省庁"}`);
+    const lines = week.slice(0, 5).map((x) => `・${md(x.dl)} ${office(x.r) || "e-Gov掲載"}`);
     // Threads: a chain (tier b). Part 1 is the list, then one part per consultation with its own link.
     const more = week.length > 5 ? `\nほか${week.length - 5}件は一覧で見られます：https://public-comment.e-gov.go.jp/pcm/list` : "";
     const thread = [`【今週の締切】国が意見を募集している案のうち、来週締切は${week.length}件です。\n${lines.join("\n")}\n\nそれぞれの中身と出し先を、この下に続けます。`,
