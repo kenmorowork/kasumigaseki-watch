@@ -216,3 +216,8 @@ import { keepThreadsKey, WARN_DAYS } from "../scripts/threads-token.mjs";
   const r11 = await keepThreadsKey({ tok: "TKN", uid: "1", st: {}, today: "2026-12-20", now: NOW, f: async (u) => ({ json: async () => (/\/me\?/.test(u) ? { id: "1", username: "k" } : {}) }) });
   t("threads key: unreadable expiry alerts", () => assert.equal(r11.code, 2));
 }
+{
+  const { COMPLIANCE: C } = await import("../scripts/post-rules.mjs");
+  const ad = C.find((r) => r.ref === "1-4" && /広告/.test(r.why));
+  t("compliance: 意見募集の「案件」 is not an ad, 企業案件/PR案件 still is", () => { assert.ok(!ad.re.test("来週締切の案件は6件です")); assert.ok(ad.re.test("企業案件です")); assert.ok(ad.re.test("#PR")); });
+}
