@@ -37,11 +37,17 @@ export function mergeDrafts(files) {
   return { sitePublic, updated, posts };
 }
 // How many Threads posts went out on this JST day (from the log), and how many this slot may post.
-export function slotBudget(log, today, { perSlot = 2, dailyMax = 8 } = {}) {
+// Slot times (JST). GitHub starts scheduled runs late, often 1-2 hours on the hour (12/13: 09:00 ran 10:20), and a
+// backup cron runs ~40 min after each slot. With \`now\`, a run may only fill the slots that have already begun, so
+// a late or second run catches up without posting a slot early or twice.
+export const SLOT_TIMES = ["09:00", "12:30", "18:00", "21:00"];
+export function slotsBegun(now) { const t = jstParts(now).time; return SLOT_TIMES.filter((s) => s <= t).length; }
+export function slotBudget(log, today, { perSlot = 2, dailyMax = 8, now } = {}) {
   // One Threads post can have two log lines (test-once writes a guard line); count each posted id once.
   const ids = log.filter((l) => l.platform === "threads" && /^posted/.test(l.result || "") && l.at && jstParts(new Date(l.at)).date === today).map((l) => (l.result.match(/^posted (\d+)/) || [])[1] || l.result);
   const postedToday = new Set(ids).size;
-  return { postedToday, max: Math.max(0, Math.min(perSlot, dailyMax - postedToday)) };
+  const cap = now ? Math.min(dailyMax, perSlot * slotsBegun(now)) : dailyMax;
+  return { postedToday, max: Math.max(0, Math.min(perSlot, cap - postedToday)) };
 }
 
 // A chain (連投) needs the threads_manage_replies permission on Ken's Meta app. Until he adds it and sets the
@@ -164,7 +170,7 @@ async function main() {
   const env = process.env;
   const perSlot = Number(env.THREADS_PER_SLOT || env.THREADS_MAX_PER_DAY || 2);
   const dailyMax = Number(env.THREADS_DAILY_MAX || 8);
-  const { postedToday, max } = slotBudget(log, today, { perSlot, dailyMax });
+  const { postedToday, max } = slotBudget(log, today, { perSlot, dailyMax, now: new Date() });
   console.log(`publish: ${postedToday} posted today, this slot may post ${max} (per slot ${perSlot}, daily max ${dailyMax})`);
   if (!max) { console.log("publish: today's limit reached, nothing to post in this slot"); return 0; }
   const day = d.updated || today;

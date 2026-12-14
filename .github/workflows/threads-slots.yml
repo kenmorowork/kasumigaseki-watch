@@ -6,10 +6,16 @@ name: threads-slots
 # Reads data/drafts/muse-<date>.json (Muse's drafts, pushed by the 08:15 check) first, then data/drafts/<date>.json.
 on:
   schedule:
-    - cron: "0 0 * * *"    # 09:00 JST
-    - cron: "30 3 * * *"   # 12:30 JST
-    - cron: "0 9 * * *"    # 18:00 JST
-    - cron: "0 12 * * *"   # 21:00 JST
+    # Off the top of the hour (GitHub delays :00 runs most), plus a backup ~40 min later for each slot.
+    # publish.mjs only fills slots that have begun, so the backup posts nothing if the first run did its slot.
+    - cron: "7 0 * * *"    # 09:07 JST
+    - cron: "47 0 * * *"   # 09:47 JST backup
+    - cron: "37 3 * * *"   # 12:37 JST
+    - cron: "17 4 * * *"   # 13:17 JST backup
+    - cron: "7 9 * * *"    # 18:07 JST
+    - cron: "47 9 * * *"   # 18:47 JST backup
+    - cron: "7 12 * * *"   # 21:07 JST
+    - cron: "47 12 * * *"  # 21:47 JST backup
   workflow_dispatch: {}
 
 permissions:
