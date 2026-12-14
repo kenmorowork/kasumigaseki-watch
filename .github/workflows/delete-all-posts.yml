@@ -1,0 +1,21 @@
+name: delete-all-posts
+# Ken 2026-12-14 「全部消す」. Started by hand only. Deletes every post on @kasumi_watch Threads (and tries Instagram).
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  delete:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - env:
+          THREADS_USER_ID: ${{ secrets.THREADS_USER_ID }}
+          THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID || vars.IG_USER_ID }}
+        run: node scripts/delete-all-posts.mjs
