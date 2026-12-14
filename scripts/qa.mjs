@@ -36,7 +36,12 @@ export function checkPost(x, { sitePublic = false, day = today } = {}) {
     for (const u of links) { let h = ""; try { h = new URL(u).hostname; } catch {} if (!OFFICIAL.test(h)) errors.push(`連投に公式でないリンク（${h || u}）`); }
   }
   const allText = [text, x.xText || "", x.threadsBody || "", x.igCaption || "", ...(x.thread || [])].join("\n");
-  for (const b of BANNED) { const m = findHit(b, allText); if (m) errors.push(`${b.why}：「${m}」`); }
+  const officialUrl = (u) => { try { return OFFICIAL.test(new URL(u).hostname); } catch { return false; } };
+  for (const b of BANNED) {
+    const m = findHit(b, allText); if (!m) continue;
+    if (b.allowWith && officialUrl(x[b.allowWith])) { warns.push(`${b.why}「${m}」あり：出典 ${x[b.allowWith]} で事実か確認`); continue; }
+    errors.push(`${b.why}：「${m}」${b.allowWith ? `（記録で確かめられる事実なら ${b.allowWith} に公式の出典URLを入れる）` : ""}`);
+  }
   const cardFiles = typeof x.card === "string" || Array.isArray(x.card);
   // Card text and the Threads hashtag are checked too, since they go out with the post.
   const all = [allText, x.title || "", x.threadsTag || "", ...(x.card && !cardFiles ? Object.values(x.card).flat(2).filter((v) => typeof v === "string") : [])].join("\n");

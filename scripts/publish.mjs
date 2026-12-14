@@ -52,10 +52,36 @@ export function slotBudget(log, today, { perSlot = 2, dailyMax = 8, now } = {}) 
 
 // A chain (連投) needs the threads_manage_replies permission on Ken's Meta app. Until he adds it and sets the
 // repository variable THREADS_CHAIN=true, chain drafts are held rather than posted as a cut-off first part.
-export function pickForThreads(d, { log = [], quiet = [], today, max = 3, chain = false, notReady = {} }) {
+// Ken 2026-12-14: the goal is to get 18-29s interested in politics and voting, so the main content touches money,
+// war/security, politics or voting (draft field focus). Each draft also has priority (1 = strongest that day).
+// The strongest go to 21:00, then 18:00, 12:30, 9:00. Other topics (focus "other") are allowed but secondary:
+// at most SECONDARY_MAX a day and only at 9:00/12:30. A draft without focus (older drafts, the daily-collect
+// backup) is placed last, into the earliest free slot in file order, as before this rule.
+export const CORE_FOCUS = ["money", "security", "politics", "vote"];
+export const SECONDARY_MAX = 2;
+export function planSlots(posts, { perSlot = 2, done = new Set() } = {}) {
+  const rank = (x) => (x.priority === undefined || x.priority === null || x.priority === "" || !Number.isFinite(Number(x.priority)) ? 99 : Number(x.priority));
+  const items = posts.map((x, i) => ({ x, i, core: CORE_FOCUS.includes(x.focus), posted: done.has(key(x)) }));
+  // Already-posted drafts are placed first so they use up their slot and the secondary cap.
+  const tier = (it) => (it.core ? 0 : it.x.focus === "other" ? 1 : 2);
+  items.sort((a, b) => (b.posted - a.posted) || tier(a) - tier(b) || rank(a.x) - rank(b.x) || a.i - b.i);
+  const room = SLOT_TIMES.map(() => perSlot), plan = new Map();
+  let secondary = 0;
+  for (const it of items) {
+    if (it.x.focus === "other" && secondary >= SECONDARY_MAX) { plan.set(it.x.id, { slot: -1, why: `優先度の低い話題は1日${SECONDARY_MAX}本まで（今日は出さない）` }); continue; }
+    const allowed = it.core ? [3, 2, 1, 0] : it.x.focus === "other" ? [1, 0] : [0, 1, 2, 3];
+    const s = allowed.find((k) => room[k] > 0);
+    if (s === undefined) { plan.set(it.x.id, { slot: -1, why: it.core ? "今日の枠がいっぱい" : "朝・昼の枠がいっぱい（優先度の低い話題は18:00・21:00に出さない）" }); continue; }
+    room[s]--; if (it.x.focus === "other") secondary++;
+    plan.set(it.x.id, { slot: s });
+  }
+  return plan;
+}
+
+export function pickForThreads(d, { log = [], quiet = [], today, max = 3, chain = false, notReady = {}, begun = SLOT_TIMES.length, perSlot = 2 }) {
   if (quiet.includes(today)) return { picked: [], held: [{ id: "*", why: `${today} は投稿しない日（config/quiet-days.json）` }] };
   const done = new Set(log.filter((l) => l.platform === "threads" && /^posted/.test(l.result || "")).map((l) => l.key));
-  const picked = [], held = [];
+  const picked = [], held = [], ok = [];
   for (const x of d.posts || []) {
     if (!(x.platforms || []).includes("threads")) continue;
     const qa = checkPost(x, { sitePublic: !!d.sitePublic, day: d.updated || today });
@@ -64,7 +90,15 @@ export function pickForThreads(d, { log = [], quiet = [], today, max = 3, chain 
     if (!qa.ok) { held.push({ id: x.id, why: qa.errors.join(" / ") }); continue; }
     if (len > THREADS_MAX) { held.push({ id: x.id, why: `Threadsの文字数オーバー（${len}/${THREADS_MAX}）` }); continue; }
     if (parts.length > 1 && !chain) { held.push({ id: x.id, why: "連投はまだ投稿しない（Metaアプリに threads_manage_replies を足し、THREADS_CHAIN=true にしてから）" }); continue; }
+    ok.push(x);
+  }
+  const plan = planSlots(ok, { perSlot, done });
+  ok.sort((a, b) => plan.get(a.id).slot - plan.get(b.id).slot);
+  for (const x of ok) {
+    const { slot, why } = plan.get(x.id);
     if (done.has(key(x))) { held.push({ id: x.id, why: "同じ案はThreadsに投稿済み" }); continue; }
+    if (slot < 0) { held.push({ id: x.id, why }); continue; }
+    if (slot >= begun) { held.push({ id: x.id, why: `${SLOT_TIMES[slot]}の枠で出す` }); continue; }
     if (notReady[x.id]) { held.push({ id: x.id, why: `${notReady[x.id]}（画像がそろってから次の枠で出す）` }); continue; }
     if (picked.length >= max) { held.push({ id: x.id, why: `この枠の上限${max}本に達した（次の枠で出す）` }); continue; }
     picked.push(x); done.add(key(x));
@@ -181,7 +215,7 @@ async function main() {
     const why = await imagesReady(urls);
     if (why) notReady[x.id] = why; else imgs[x.id] = urls;
   }
-  const { picked, held } = pickForThreads(d, { log, quiet, today, max, chain: env.THREADS_CHAIN === "true", notReady });
+  const { picked, held } = pickForThreads(d, { log, quiet, today, max, chain: env.THREADS_CHAIN === "true", notReady, begun: slotsBegun(new Date()), perSlot });
   for (const h of held) console.log(`HOLD ${h.id}: ${h.why}`);
   let failed = 0;
   for (const x of picked) {

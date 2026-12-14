@@ -19,11 +19,15 @@ export function shortTitle(s) {
     .replace(/^「([^「」]*)」?$/, "$1");
 }
 // Official hosts a post may link to.
-export const OFFICIAL = /(^|\.)(go\.jp|e-gov\.go\.jp)$/;
+// Official = national government (go.jp) or a local government (lg.jp: prefectures, cities, towns). Ken 2026-12-14.
+export const OFFICIAL = /(^|\.)(go\.jp|lg\.jp)$/;
 // Words that break neutrality: recommendations, calls to vote one way, party names.
 export const BANNED = [
   { re: /おすすめ|オススメ|すべきです|しましょう|投票しよう|応援|支持します|賛成しよう|反対しよう/, why: "推奨・呼びかけの言葉", negatable: true },
-  { re: /自民党|自由民主党|立憲民主|公明党|日本維新|維新の会|共産党|国民民主|れいわ|参政党|社民党|日本保守党/, why: "政党名" },
+  // Ken 2026-12-14: a party name may appear only as a fact checkable in the Diet record or an official
+  // announcement (e.g. 「〇〇党が提出した法案」). The draft then carries partySource, an official (go.jp/lg.jp)
+  // page showing that fact; without it the name is still held. Recommending words stay banned either way.
+  { re: /自民党|自由民主党|立憲民主|公明党|日本維新|維新の会|共産党|国民民主|れいわ|参政党|社民党|日本保守党/, why: "政党名", allowWith: "partySource" },
 ];
 
 // A word right before a plain denial is not a recommendation: 「特定の政党を応援するものではありません」,

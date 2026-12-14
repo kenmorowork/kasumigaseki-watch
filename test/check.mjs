@@ -45,7 +45,7 @@ t("qa stops the private site link", () => assert.equal(checkPost({ ...good, body
 t("backup drafts file written", () => { const d = readJSON("data/drafts/2026-12-20.json"); assert.ok(Array.isArray(d.posts)); for (const x of d.posts) assert.equal(checkPost(x, { day: "2026-12-20" }).ok, true, x.id); });
 t("health file written", () => assert.ok(readJSON("data/health.json").sources.mofa.failStreak >= 1));
 t("締切カレンダー has a closed list section when any closed", () => { const h = readFileSync("docs/shimekiri.html", "utf8"); assert.ok(h.includes("締切カレンダー")); });
-import { pickForThreads, threadsText, mergeDrafts, slotBudget } from "../scripts/publish.mjs";
+import { pickForThreads, threadsText, mergeDrafts, slotBudget, planSlots } from "../scripts/publish.mjs";
 {
   const base = { ...good, platforms: ["x", "threads"], egovId: "1" };
   const d = { updated: "2026-12-20", posts: [base, { ...base, id: "g2", egovId: "2" }, { ...base, id: "g3", egovId: "3" }, { ...base, id: "g4", egovId: "4" }] };
@@ -59,6 +59,30 @@ import { pickForThreads, threadsText, mergeDrafts, slotBudget } from "../scripts
   t("slots: 2 per slot by default", () => assert.equal(slotBudget([], "2026-12-20").max, 2));
   t("slots: daily max counts only today's posted lines", () => { const log = [...Array(7)].map((_, i) => ({ platform: "threads", result: `posted ${i + 1}`, at: "2026-12-20T03:00:00Z" })).concat([{ platform: "threads", result: "posted 1", at: "2026-12-18T03:00:00Z" }, { platform: "threads", result: "error: x", at: "2026-12-20T03:00:00Z" }]); const b = slotBudget(log, "2026-12-20"); assert.equal(b.postedToday, 7); assert.equal(b.max, 1); });
   t("slots: JST day boundary (23:30 JST on the 19th is not the 20th)", () => assert.equal(slotBudget([{ platform: "threads", result: "posted 1", at: "2026-12-19T14:30:00Z" }], "2026-12-20").postedToday, 0));
+  t("priority: strongest core draft waits for 21:00, other topics only in the morning and at most 2 a day", () => {
+    const mk = (id, focus, priority) => ({ ...base, id, egovId: id, focus, priority });
+    const dd = { updated: "2026-12-20", posts: [mk("o1", "other", 3), mk("o2", "other", 4), mk("o3", "other", 5), mk("m1", "money", 1), mk("v2", "vote", 2)] };
+    const plan = planSlots(dd.posts);
+    assert.equal(plan.get("m1").slot, 3); assert.equal(plan.get("v2").slot, 3);
+    assert.ok([0, 1].includes(plan.get("o1").slot) && [0, 1].includes(plan.get("o2").slot)); assert.equal(plan.get("o3").slot, -1);
+    const morning = pickForThreads(dd, { today: "2026-12-20", max: 2, begun: 2 }).picked.map((x) => x.id);
+    assert.deepEqual(morning.sort(), ["o1", "o2"]);
+    const night = pickForThreads(dd, { today: "2026-12-20", max: 2, begun: 4, log: ["o1", "o2"].map((k) => ({ platform: "threads", key: k, result: "posted 1" })) }).picked.map((x) => x.id);
+    assert.deepEqual(night.sort(), ["m1", "v2"]);
+  });
+  t("priority: a posted secondary draft uses up the daily cap first", () => {
+    const mk = (id, priority) => ({ ...base, id, egovId: id, focus: "other", priority });
+    const plan = planSlots([mk("a", 1), mk("b", 2), mk("posted", 9)], { done: new Set(["posted"]) });
+    assert.equal(plan.get("posted").slot >= 0, true); assert.equal(plan.get("b").slot, -1);
+  });
+  t("qa: local government (lg.jp) links count as official", () => assert.equal(checkPost({ ...good, link: "https://www.city.yokohama.lg.jp/" }, { day: "2026-12-20" }).errors.some((e) => /公式でない/.test(e)), false));
+  t("qa: a party name passes only with an official partySource", () => {
+    const x = { ...good, body: "【衆議院】自民党が提出した法案が、きょう採決されます。" };
+    assert.equal(checkPost(x, { day: "2026-12-20" }).ok, false);
+    assert.equal(checkPost({ ...x, partySource: "https://www.shugiin.go.jp/internet/itdb_gian.nsf/html/gian/menu.htm" }, { day: "2026-12-20" }).errors.some((e) => /政党名/.test(e)), false);
+    assert.equal(checkPost({ ...x, partySource: "https://www.jimin.jp/" }, { day: "2026-12-20" }).errors.some((e) => /政党名/.test(e)), true);
+    assert.equal(checkPost({ ...x, body: x.body + "応援します", partySource: "https://www.shugiin.go.jp/" }, { day: "2026-12-20" }).ok, false);
+  });
   t("slots: a late or backup run only fills slots that have begun", () => { const at = "2026-12-20T01:30:00Z"; const two = [1, 2].map((i) => ({ platform: "threads", result: `posted ${i}`, at })); assert.equal(slotBudget(two, "2026-12-20", { now: new Date("2026-12-20T01:30:00Z") }).max, 0); assert.equal(slotBudget(two, "2026-12-20", { now: new Date("2026-12-20T03:40:00Z") }).max, 2); assert.equal(slotBudget([], "2026-12-20", { now: new Date("2026-12-19T23:50:00Z") }).max, 0); assert.equal(slotBudget([two[0]], "2026-12-20", { now: new Date("2026-12-20T00:45:00Z") }).max, 1); });
   t("slots: nothing when the day is full", () => assert.equal(slotBudget([...Array(8)].map((_, i) => ({ platform: "threads", result: `posted ${i + 1}`, at: "2026-12-20T01:00:00Z" })), "2026-12-20").max, 0));
   t("threads text carries body, action and link", () => assert.match(threadsText(base), /テスト。\n\nやること：.*\nhttps:\/\/public-comment/));
