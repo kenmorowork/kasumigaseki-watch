@@ -311,7 +311,7 @@ const crc = (b) => { let c = 0xffffffff; for (const x of b) c = crcT[(c ^ x) & 2
 const chunk = (k, d) => { const l = Buffer.alloc(4); l.writeUInt32BE(d.length); const kd = Buffer.concat([Buffer.from(k), d]); const c = Buffer.alloc(4); c.writeUInt32BE(crc(kd)); return Buffer.concat([l, kd, c]); };
 const png = (w, h, pix) => {
   const ih = Buffer.alloc(13); ih.writeUInt32BE(w, 0); ih.writeUInt32BE(h, 4); ih[8] = 8; ih[9] = 0;
-  const raw = Buffer.alloc((w + 1) * h); for (let y = 0; y < h; y++) { raw[y * (w + 1)] = y % 2; for (let x = 0; x < w; x++) raw[y * (w + 1) + 1 + x] = (pix(x, y) - (y % 2 && y ? pix(x, y - 1) : 0)) & 255; }
+  const raw = Buffer.alloc((w + 1) * h); for (let y = 0; y < h; y++) { raw[y * (w + 1)] = (y % 2) * 2; for (let x = 0; x < w; x++) raw[y * (w + 1) + 1 + x] = (pix(x, y) - (y % 2 && y ? pix(x, y - 1) : 0)) & 255; }
   return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk("IHDR", ih), chunk("IDAT", deflateSync(raw)), chunk("IEND", Buffer.alloc(0))]);
 };
 t("image check decodes PNG and tells same from different lower halves", () => {
@@ -337,4 +337,24 @@ t("Muse import holds drafts whose images repeat another draft's (Ken 12/13: all 
   md(media + "/inbox/2026-12-20", { recursive: true }); wf(media + "/inbox/2026-12-20/old-1.png", readFileSync(dir + "/f-1.png"));
   assert.deepEqual(importMuse(dir + "/drafts_2026-12-21.json", { images: dir, media, dry: true }).kept, []);
   assert.deepEqual(importMuse(dir + "/drafts_2026-12-21.json", { images: dir, media, dry: true, allowRepeats: true }).kept, ["c", "e", "f"]);
+});
+t("Muse import uses the newest remake of a card (-v2, -v3) when the drafts file still names the old one", () => {
+  const dir = mkdtempSync(tmpdir() + "/muse-"), media = mkdtempSync(tmpdir() + "/media-");
+  const pic = (k) => png(120, 150, (x, y) => (y > 80 ? (x * k + y * 5) % 256 : 230));
+  wf(dir + "/g-1.png", pic(3)); wf(dir + "/g-1-v2.png", pic(7)); wf(dir + "/g-1-v3.png", pic(11)); wf(dir + "/g-2.png", pic(13));
+  wf(dir + "/drafts_2026-12-21.json", JSON.stringify({ date: "2026-12-21", posts: [{ ...good, id: "g", card: ["g-1.png", "g-2.png"] }] }));
+  const r = importMuse(dir + "/drafts_2026-12-21.json", { images: dir, media, dry: true });
+  assert.deepEqual(r.kept, ["g"]); assert.deepEqual(r.remade, ["g-1.png -> g-1-v3.png"]); assert.deepEqual(r.copied, ["g-1-v3.png", "g-2.png"]);
+});
+t("image check: text-only cards with a plain lower half are not called the same (dry run 12/13: 10 false pairs)", () => {
+  const dir = mkdtempSync(tmpdir() + "/muse-"), media = mkdtempSync(tmpdir() + "/media-");
+  // different titles and a few short text lines, then plain background: almost no detail in the lower half
+  wf(dir + "/t-1.png", png(120, 150, (x, y) => (y < 60 ? (x % 7) * 30 : y > 80 && y < 84 && x < 50 ? 60 : 240)));
+  wf(dir + "/u-1.png", png(120, 150, (x, y) => (y < 60 ? (y % 5) * 40 : y > 90 && y < 94 && x < 70 ? 60 : 240)));
+  const posts = ["t", "u"].map((id) => ({ ...good, id, card: [`${id}-1.png`] }));
+  wf(dir + "/drafts_2026-12-21.json", JSON.stringify({ date: "2026-12-21", posts }));
+  assert.deepEqual(importMuse(dir + "/drafts_2026-12-21.json", { images: dir, media, dry: true }).kept, ["t", "u"]);
+  // the same file is still caught, detail or not
+  wf(dir + "/u-1.png", readFileSync(dir + "/t-1.png"));
+  assert.deepEqual(importMuse(dir + "/drafts_2026-12-21.json", { images: dir, media, dry: true }).kept, []);
 });

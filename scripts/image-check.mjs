@@ -9,6 +9,11 @@ import { readFileSync } from "node:fs";
 import { inflateSync } from "node:zlib";
 
 export const NEAR_MAX = 6;
+// An area with almost no picture in it (a text card whose lower half is plain background) gives a dHash that is
+// mostly noise, so two different text cards can look "the same". The near check is used only when both areas have
+// at least this much detail: the spread (standard deviation) of the 72 grid cells' average gray values.
+// Measured 2026-12-13: Muse's repeated photo/chart cards 22.6-30.7, text-only cards 2.5-17.7.
+export const MIN_DETAIL = 20;
 const CHANNELS = { 0: 1, 2: 3, 4: 2, 6: 4 };
 
 export function decodePng(buf) {
@@ -39,7 +44,10 @@ export function decodePng(buf) {
 }
 
 // dHash of the area from top*h to bottom*h: 9x8 grid of average gray values, one bit per left<right.
-export function dHash(img, { top = 0.5, bottom = 0.92 } = {}) {
+export function dHash(img, opts = {}) { return areaHash(img, opts).bits; }
+
+// The dHash bits and the area's detail (see MIN_DETAIL) together.
+export function areaHash(img, { top = 0.5, bottom = 0.92 } = {}) {
   const { w, h, ch, px } = img, y0 = Math.floor(h * top), y1 = Math.floor(h * bottom), gw = 9, gh = 8;
   const cell = new Array(gw * gh).fill(0), cnt = new Array(gw * gh).fill(0);
   for (let y = y0; y < y1; y += 2) {
@@ -50,26 +58,28 @@ export function dHash(img, { top = 0.5, bottom = 0.92 } = {}) {
       cell[k] += g; cnt[k]++;
     }
   }
+  const m = cell.map((v, k) => v / (cnt[k] || 1)), avg = m.reduce((a, b) => a + b, 0) / m.length;
+  const detail = Math.sqrt(m.reduce((a, b) => a + (b - avg) ** 2, 0) / m.length);
   let bits = 0n;
   for (let r = 0; r < gh; r++) for (let c = 0; c < gw - 1; c++) {
     const a = cell[r * gw + c] / (cnt[r * gw + c] || 1), b = cell[r * gw + c + 1] / (cnt[r * gw + c + 1] || 1);
     bits = (bits << 1n) | (a < b ? 1n : 0n);
   }
-  return bits;
+  return { bits, detail };
 }
 export const hamming = (a, b) => { let x = a ^ b, n = 0; while (x) { n += Number(x & 1n); x >>= 1n; } return n; };
 
 export function fingerprint(file) {
   const buf = readFileSync(file);
   const sha = createHash("sha256").update(buf).digest("hex");
-  let hash = null;
-  try { const img = decodePng(buf); if (img) hash = dHash(img); } catch { hash = null; }
-  return { sha, hash };
+  let hash = null, detail = null;
+  try { const img = decodePng(buf); if (img) ({ bits: hash, detail } = areaHash(img)); } catch { hash = null; }
+  return { sha, hash, detail };
 }
 
 // items: [{ draft, file, path }]; earlier: the same shape for images already posted on other days (compared too).
 // Returns pairs of images from DIFFERENT drafts that are the same file or look the same.
-export function findRepeats(items, earlier = [], { nearMax = NEAR_MAX } = {}) {
+export function findRepeats(items, earlier = [], { nearMax = NEAR_MAX, minDetail = MIN_DETAIL } = {}) {
   const fp = (x) => (x.fp ||= fingerprint(x.path));
   const pairs = [];
   const all = [...items.map((x) => ({ ...x, now: true })), ...earlier.map((x) => ({ ...x, now: false }))];
@@ -79,7 +89,7 @@ export function findRepeats(items, earlier = [], { nearMax = NEAR_MAX } = {}) {
     if (a.draft === b.draft) continue;
     const fa = fp(a), fb = fp(b);
     if (fa.sha === fb.sha) { pairs.push({ a, b, how: "同じファイル" }); continue; }
-    if (fa.hash !== null && fb.hash !== null) { const d = hamming(fa.hash, fb.hash); if (d <= nearMax) pairs.push({ a, b, how: `下半分がほぼ同じ（差${d}/64）` }); }
+    if (fa.hash !== null && fb.hash !== null && fa.detail >= minDetail && fb.detail >= minDetail) { const d = hamming(fa.hash, fb.hash); if (d <= nearMax) pairs.push({ a, b, how: `下半分がほぼ同じ（差${d}/64）` }); }
   }
   return pairs;
 }
